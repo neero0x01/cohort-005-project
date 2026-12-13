@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { useState, useEffect } from "react";
 import type { Route } from "./+types/home";
 import { Button } from "~/components/ui/button";
 import {
@@ -20,6 +19,7 @@ import {
 } from "lucide-react";
 import { CourseImage } from "~/components/course-image";
 import { DevUI } from "~/components/dev-ui";
+import { useDarkMode } from "~/modules/theme";
 import { getCurrentUserId, getDevCountry } from "~/lib/session";
 import { getCountryTierInfo, COUNTRIES } from "~/lib/ppp";
 import { eq, like, and, or, sql } from "drizzle-orm";
@@ -173,27 +173,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     countryTierInfo,
     countries,
   } = loaderData;
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-  }, []);
-
-  function toggleDarkMode() {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("cadence-theme", next ? "dark" : "light");
-    } catch {}
-  }
+  const { isDark, toggleDarkMode } = useDarkMode();
 
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link to="/" className="text-xl font-bold tracking-tight">
-            Cadence
+          <Link
+            to="/"
+            className="font-display text-2xl font-black tracking-tight"
+          >
+            Cadence<span className="text-spark">.</span>
           </Link>
           <nav className="flex items-center gap-6">
             <Link
@@ -235,12 +225,16 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </header>
 
       <section className="mx-auto max-w-6xl px-6 py-24 text-center">
-        <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">
+        <p className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <span className="size-2 rounded-full bg-spark" />
+          Learn at your own pace
+        </p>
+        <h1 className="text-5xl font-black tracking-tight sm:text-7xl">
           Learn to code,
           <br />
-          <span className="text-muted-foreground">at your own pace</span>
+          <span className="text-primary">find your rhythm</span>
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
+        <p className="mx-auto mt-6 max-w-2xl text-lg font-medium text-muted-foreground">
           Structured courses built by experienced instructors. Track your
           progress, take quizzes, and build real-world skills.
         </p>
@@ -254,28 +248,34 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <section className="border-y border-border bg-muted/50 py-16">
+      <section className="border-y border-border bg-primary py-16 text-primary-foreground">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 sm:grid-cols-3">
           <div className="text-center">
-            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary/10">
-              <BookOpen className="size-6 text-primary" />
+            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
+              <BookOpen className="size-6" />
             </div>
-            <p className="text-2xl font-bold">{totalCourses}</p>
-            <p className="text-sm text-muted-foreground">Available Courses</p>
+            <p className="font-display text-3xl font-black">{totalCourses}</p>
+            <p className="text-sm font-medium text-primary-foreground/80">
+              Available Courses
+            </p>
           </div>
           <div className="text-center">
-            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary/10">
-              <GraduationCap className="size-6 text-primary" />
+            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
+              <GraduationCap className="size-6" />
             </div>
-            <p className="text-2xl font-bold">{totalCategories}</p>
-            <p className="text-sm text-muted-foreground">Categories</p>
+            <p className="font-display text-3xl font-black">
+              {totalCategories}
+            </p>
+            <p className="text-sm font-medium text-primary-foreground/80">
+              Categories
+            </p>
           </div>
           <div className="text-center">
-            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary/10">
-              <Users className="size-6 text-primary" />
+            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
+              <Users className="size-6" />
             </div>
-            <p className="text-2xl font-bold">Self-paced</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="font-display text-3xl font-black">Self-paced</p>
+            <p className="text-sm font-medium text-primary-foreground/80">
               Learn on your schedule
             </p>
           </div>
@@ -286,7 +286,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <section className="mx-auto max-w-6xl px-6 py-20">
           <div className="mb-10 flex items-end justify-between">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight">
+              <h2 className="text-3xl font-black tracking-tight">
                 Featured Courses
               </h2>
               <p className="mt-2 text-muted-foreground">

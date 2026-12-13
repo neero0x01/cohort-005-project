@@ -88,6 +88,37 @@ describe("bold palette", () => {
   });
 });
 
+describe("teal and coral palette", () => {
+  function hue(value: string): number {
+    const [, h] = value.match(/oklch\([\d.]+%?\s+[\d.]+\s+([\d.]+)/) ?? [];
+    return Number(h ?? 0);
+  }
+
+  // Teal sits around oklch hue 190; coral around hue 40.
+  const tealTokens = ["primary", "ring", "chart-1", "sidebar-primary"];
+  const coralTokens = ["secondary", "accent", "spark", "chart-2"];
+
+  it.each(tealTokens)("light --%s is teal", (name) => {
+    expect(hue(themeTokens.light[name])).toBeGreaterThanOrEqual(170);
+    expect(hue(themeTokens.light[name])).toBeLessThanOrEqual(205);
+  });
+
+  it.each(tealTokens)("dark --%s is teal", (name) => {
+    expect(hue(themeTokens.dark[name])).toBeGreaterThanOrEqual(170);
+    expect(hue(themeTokens.dark[name])).toBeLessThanOrEqual(205);
+  });
+
+  it.each(coralTokens)("light --%s is coral", (name) => {
+    expect(hue(themeTokens.light[name])).toBeGreaterThanOrEqual(25);
+    expect(hue(themeTokens.light[name])).toBeLessThanOrEqual(55);
+  });
+
+  it.each(coralTokens)("dark --%s is coral", (name) => {
+    expect(hue(themeTokens.dark[name])).toBeGreaterThanOrEqual(25);
+    expect(hue(themeTokens.dark[name])).toBeLessThanOrEqual(55);
+  });
+});
+
 describe("THEME_STORAGE_KEY", () => {
   it("is the key readers already have stored", () => {
     expect(THEME_STORAGE_KEY).toBe("cadence-theme");

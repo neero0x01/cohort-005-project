@@ -25,10 +25,22 @@ ARG AGENT_GID=1000
 RUN groupmod -o -g $AGENT_GID node && usermod -o -u $AGENT_UID -g $AGENT_GID -d /home/agent -m -l agent node
 USER ${AGENT_UID}:${AGENT_GID}
 
-# Install Claude Code CLI
-RUN curl -fsSL https://claude.ai/install.sh | bash
+# Install Devin CLI. The published install script ends by running `devin
+# setup`, an interactive wizard that fails without a TTY, so install straight
+# from the release manifest instead (checksum-verified).
+RUN MANIFEST=$(curl -fsSL https://static.devin.ai/cli/current/manifest.json) \
+  && VERSION=$(echo "$MANIFEST" | jq -r '.version') \
+  && URL=$(echo "$MANIFEST" | jq -r '.platforms["x86_64-unknown-linux"].url') \
+  && SHA=$(echo "$MANIFEST" | jq -r '.platforms["x86_64-unknown-linux"].sha256') \
+  && curl -fsSL "$URL" -o /tmp/devin.tar.gz \
+  && echo "$SHA  /tmp/devin.tar.gz" | sha256sum -c - \
+  && DEST=/home/agent/.local/share/devin/cli/_versions/$VERSION \
+  && mkdir -p "$DEST" /home/agent/.local/bin \
+  && tar xzf /tmp/devin.tar.gz -C "$DEST" \
+  && ln -s "$DEST/bin/devin" /home/agent/.local/bin/devin \
+  && rm /tmp/devin.tar.gz
 
-# Add Claude to PATH
+# Add Devin to PATH
 ENV PATH="/home/agent/.local/bin:$PATH"
 
 WORKDIR /home/agent

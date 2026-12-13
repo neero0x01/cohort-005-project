@@ -4,12 +4,16 @@ export type FontLink = {
   crossOrigin?: "anonymous";
 };
 
-export const SITE_FONT_FAMILY = "Nunito";
+export const SITE_FONT_FAMILY = "Archivo";
+export const DISPLAY_FONT_FAMILY = "Bricolage Grotesque";
 
-// Nunito is a variable font: one request covers every weight from 200 to 1000,
+// Archivo is a variable font: one request covers every weight from 100 to 900
 // in roman and italic, so Tailwind's font-* utilities all have a real face.
-const NUNITO_STYLESHEET =
-  "https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap";
+// Bricolage Grotesque is the display face for headings; it is variable too,
+// with an optical-size axis, so large sizes draw tighter than small ones.
+// Google Fonts serves both families in a single stylesheet request.
+const SITE_STYLESHEET =
+  "https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap";
 
 export function googleFontLinks(): FontLink[] {
   return [
@@ -19,6 +23,6 @@ export function googleFontLinks(): FontLink[] {
       href: "https://fonts.gstatic.com",
       crossOrigin: "anonymous",
     },
-    { rel: "stylesheet", href: NUNITO_STYLESHEET },
+    { rel: "stylesheet", href: SITE_STYLESHEET },
   ];
 }

@@ -9,19 +9,9 @@ import {
 } from "react-router";
 
 import { siteFontLinks } from "~/modules/typography";
+import { themeBootScript } from "~/modules/theme";
 import type { Route } from "./+types/root";
 import "./app.css";
-
-const darkModeScript = `
-(function() {
-  try {
-    var theme = localStorage.getItem('cadence-theme');
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    }
-  } catch (e) {}
-})();
-`;
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
@@ -35,7 +25,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* oxlint-disable-next-line react/no-danger -- a constant script, not user input */}
-        <script dangerouslySetInnerHTML={{ __html: darkModeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         <Meta />
         <Links />
       </head>

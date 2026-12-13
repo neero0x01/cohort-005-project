@@ -1,6 +1,6 @@
 import { NavLink, Form } from "react-router";
-import { useState, useEffect } from "react";
 import { cn } from "~/lib/utils";
+import { useDarkMode } from "~/modules/theme";
 import { UserRole } from "~/db/schema";
 import { UserAvatar } from "~/components/user-avatar";
 import { NotificationBell } from "~/components/notification-feed";
@@ -127,26 +127,16 @@ export function Sidebar({
   isTeamAdmin = false,
 }: SidebarProps) {
   const currentUserRole = currentUser?.role ?? null;
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-  }, []);
-
-  function toggleDarkMode() {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("cadence-theme", next ? "dark" : "light");
-    } catch {}
-  }
+  const { isDark, toggleDarkMode } = useDarkMode();
 
   return (
     <aside className="flex h-screen w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
       <div className="flex h-14 items-center justify-between border-b border-sidebar-border px-4">
-        <NavLink to="/" className="text-lg font-bold tracking-tight">
-          Cadence
+        <NavLink
+          to="/"
+          className="font-display text-xl font-black tracking-tight"
+        >
+          Cadence<span className="text-spark">.</span>
         </NavLink>
         {currentUser && <NotificationBell />}
       </div>
@@ -162,7 +152,7 @@ export function Sidebar({
                 cn(
                   "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                    ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
                     : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 )
               }
@@ -178,7 +168,7 @@ export function Sidebar({
               cn(
                 "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  ? "bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
                   : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               )
             }
@@ -214,7 +204,7 @@ export function Sidebar({
                 <div className="mt-1 flex items-center gap-2">
                   <div className="h-1.5 flex-1 rounded-full bg-sidebar-accent">
                     <div
-                      className="h-1.5 rounded-full bg-primary"
+                      className="h-1.5 rounded-full bg-sidebar-primary"
                       style={{ width: `${course.progress}%` }}
                     />
                   </div>

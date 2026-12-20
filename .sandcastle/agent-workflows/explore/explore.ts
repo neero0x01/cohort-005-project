@@ -12,6 +12,7 @@ const result = await runWithExtraction({
   sandbox: noSandbox(),
   logging: { type: "stdout" },
   promptFile: path.join(import.meta.dirname, "prompt.md"),
+  completionSignal: "[done] stopReason:",
   output: sandcastle.Output.object({ tag: "plan", schema: explorePlanSchema }),
   extractionPrompt: extractionPrompt("plan", explorePlanSchema),
 });

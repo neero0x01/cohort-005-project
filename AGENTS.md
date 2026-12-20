@@ -30,6 +30,12 @@ page yourself rather than asking the person you are working for. See
 
 ## Agent skills
 
+### Agent factory
+
+The CI agent factory — workflow entry points and the Devin provider — lives
+in `.sandcastle/`, wired by `.github/workflows/agent-*.yml`. See
+`docs/agents/devin-cli.md` for how the provider streams agent activity.
+
 ### Issue tracker
 
 Issues and PRDs live as GitHub issues on your own copy of this repo (the `origin` remote), never on `ai-hero-dev/cohort-005-project`, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.

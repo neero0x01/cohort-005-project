@@ -25,6 +25,7 @@ const result = await runWithExtraction({
     BRANCH: required("BRANCH"),
     BASE_REF,
   },
+  completionSignal: "[done] stopReason:",
   output: sandcastle.Output.object({ tag: "comments", schema: reviewSchema }),
   extractionPrompt: extractionPrompt("comments", reviewSchema),
 });

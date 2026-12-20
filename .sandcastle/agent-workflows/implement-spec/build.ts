@@ -11,4 +11,5 @@ await sandcastle.run({
   sandbox: noSandbox(),
   logging: { type: "stdout" },
   promptFile: path.join(import.meta.dirname, "build-prompt.md"),
+  completionSignal: "[done] stopReason:",
 });

@@ -52,7 +52,7 @@ change you are reporting on trust.
 Screenshots are PR evidence: a before and an after for a change that shows in
 the UI.
 
-## Two things that will bite you
+## Three things that will bite you
 
 **Hydration lags "networkidle".** The button is in the server HTML before
 React attaches its `onClick`, so the first click can be a silent no-op. Poll
@@ -63,3 +63,8 @@ load discovers dependencies Vite has not pre-bundled, and pushes a full-page
 reload a moment after the response has finished. Absorb it once against a
 throwaway load before the real loop; otherwise it lands mid-interaction and
 every click after it hits a page that is already navigating away.
+
+**The DevUI panel keeps covering the page.** The floating dev panel sits over
+the page's corner and reopens on navigation. Collapse it before every
+screenshot, and check again after each `open` or navigating `click` — an
+"after" shot with the panel over the card you changed is evidence of nothing.

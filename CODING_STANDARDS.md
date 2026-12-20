@@ -111,5 +111,15 @@ const count = items.length;
 
 Name and extract until a comment is unnecessary. A comment earns its place
 only for a _why_ the code cannot express: a constraint, a decision, a link to
-the ADR behind it. A comment that restates _what_ the code does goes stale the
-first time the code changes.
+the ADR behind it. The signature, the types and the rendered UI already say
+_what_ the code does — a comment that repeats them goes stale the first time
+the code changes. That includes section labels (`{/* Notes & Discussion */}`),
+which restate the JSX beneath them, and docstrings that rephrase the
+identifier: `/** A section of the discussion card, not a card of its own */`
+adds nothing `LessonNote` didn't say.
+
+## An accessible name comes from the visible text
+
+A section that shows its title in a heading points `aria-labelledby` at that
+heading. Repeating the text in `aria-label` gives the page two copies of the
+name — a screen reader announces both, and the next edit fixes one.

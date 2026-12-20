@@ -14,7 +14,11 @@ pushes your commits. Leave `.github/` untouched.
 Every finding you leave unfixed becomes an inline comment on its file and
 line. You will be asked for them as structured output.
 
-Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md:
+Write your verdict on the branch, after your fixes, to /tmp/review-verdict.md.
+It posts under the implementer's own summary, which already describes the
+change — report what it got wrong or missed, not a retelling of what it does.
+A comment that restates the code is itself a finding: the code is the source
+of truth, and a stale comment is a defect.
 
     ## Standards: PASS | CHANGES REQUESTED
     One line of reasoning, then the findings, worst first: each one fixed

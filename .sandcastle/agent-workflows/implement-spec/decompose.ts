@@ -14,6 +14,7 @@ const result = await runWithExtraction({
   sandbox: noSandbox(),
   logging: { type: "stdout" },
   promptFile: path.join(import.meta.dirname, "decompose-prompt.md"),
+  completionSignal: "[done] stopReason:",
   output: sandcastle.Output.object({
     tag: "queue",
     schema: specDecompositionSchema,

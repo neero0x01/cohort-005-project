@@ -133,9 +133,6 @@ export function FullLesson({
             />
           )}
 
-          {/* Note — under the video, so the Student can write while they watch */}
-          {currentUserId && <LessonNote key={lesson.id} note={note} />}
-
           {/* Lesson Content */}
           {contentHtml && (
             <div
@@ -210,13 +207,18 @@ export function FullLesson({
             </div>
           )}
 
-          {/* Questions & Discussion — confidential to people with access */}
+          {/* Notes (private to the Student) & Discussion (people with access) */}
           <CommentThread
             comments={comments}
             currentUserId={currentUserId}
             canModerate={canModerate}
             canPost
             instructorName={instructorName}
+            notesSection={
+              currentUserId ? (
+                <LessonNote key={lesson.id} note={note} />
+              ) : undefined
+            }
           />
 
           {/* Prev/Next Navigation */}

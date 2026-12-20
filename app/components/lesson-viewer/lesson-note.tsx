@@ -2,44 +2,46 @@ import { useState } from "react";
 import { useFetcher } from "react-router";
 import type { Route } from "../../routes/+types/courses.$slug.lessons.$lessonId";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent } from "~/components/ui/card";
 import { Textarea } from "~/components/ui/textarea";
 import { Lock, NotebookPen } from "lucide-react";
 import { cn, formatRelativeTime } from "~/lib/utils";
-import { describeNoteDraft, type NoteDraft } from "~/modules/lesson-notes";
+import {
+  describeNoteDraft,
+  describeNoteStatus,
+  type NoteDraft,
+  type NoteStatus,
+} from "~/modules/lesson-notes";
 
 type SavedNote = Route.ComponentProps["loaderData"]["note"];
 
-/** Shares its look with the Questions & Discussion card further down. */
+/** A section of the lesson's discussion card, not a card of its own. */
 export function LessonNote({ note }: { note: SavedNote }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [body, setBody] = useState(note?.body ?? "");
   const draft = describeNoteDraft(body, note?.body ?? null);
   const isSaving = fetcher.state !== "idle";
+  const status = describeNoteStatus(
+    draft,
+    note?.updatedAt ?? null,
+    isSaving ? undefined : fetcher.data?.error
+  );
 
   return (
-    <Card className="mb-8">
-      <CardContent className="p-6">
-        <NoteHeader />
-        <fetcher.Form method="post" className="space-y-2">
-          <input type="hidden" name="intent" value="save-note" />
-          <Textarea
-            name="body"
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            placeholder="Timestamps to rewatch, ideas to try, things to ask below…"
-            aria-label="Your notes"
-            className="min-h-32 resize-y"
-          />
-          <NoteFooter
-            draft={draft}
-            isSaving={isSaving}
-            error={isSaving ? undefined : fetcher.data?.error}
-            updatedAt={note?.updatedAt ?? null}
-          />
-        </fetcher.Form>
-      </CardContent>
-    </Card>
+    <section aria-label="Your notes">
+      <NoteHeader />
+      <fetcher.Form method="post" className="space-y-2">
+        <input type="hidden" name="intent" value="save-note" />
+        <Textarea
+          name="body"
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          placeholder="Timestamps to rewatch, ideas to try, things to ask below…"
+          aria-label="Your notes"
+          className="min-h-32 resize-y"
+        />
+        <NoteFooter draft={draft} isSaving={isSaving} status={status} />
+      </fetcher.Form>
+    </section>
   );
 }
 
@@ -59,20 +61,18 @@ function NoteHeader() {
 function NoteFooter({
   draft,
   isSaving,
-  error,
-  updatedAt,
+  status,
 }: {
   draft: NoteDraft;
   isSaving: boolean;
-  error: string | undefined;
-  updatedAt: string | null;
+  status: NoteStatus;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button type="submit" size="sm" disabled={isSaving || !draft.canSave}>
         {isSaving ? "Saving..." : "Save note"}
       </Button>
-      <NoteStatus draft={draft} error={error} updatedAt={updatedAt} />
+      <StatusLine status={status} />
       <span
         className={cn(
           "ml-auto text-xs",
@@ -85,25 +85,19 @@ function NoteFooter({
   );
 }
 
-function NoteStatus({
-  draft,
-  error,
-  updatedAt,
-}: {
-  draft: NoteDraft;
-  error: string | undefined;
-  updatedAt: string | null;
-}) {
-  if (error) return <span className="text-xs text-destructive">{error}</span>;
-  if (draft.unsaved) {
+function StatusLine({ status }: { status: NoteStatus }) {
+  if (status.kind === "error") {
+    return <span className="text-xs text-destructive">{status.message}</span>;
+  }
+  if (status.kind === "unsaved") {
     return (
       <span className="text-xs text-muted-foreground">Unsaved changes</span>
     );
   }
-  if (!updatedAt) return null;
+  if (status.kind === "none") return null;
   return (
     <span suppressHydrationWarning className="text-xs text-muted-foreground">
-      Saved · edited {formatRelativeTime(updatedAt)}
+      Saved · edited {formatRelativeTime(status.updatedAt)}
     </span>
   );
 }

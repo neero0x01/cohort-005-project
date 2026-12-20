@@ -207,7 +207,7 @@ export function FullLesson({
             </div>
           )}
 
-          {/* Notes & Discussion — confidential to people with access */}
+          {/* Notes (private to the Student) & Discussion (people with access) */}
           <CommentThread
             comments={comments}
             currentUserId={currentUserId}

@@ -20,7 +20,7 @@ export function createLandingPage(database: Db) {
   return {
     /**
      * The newest published courses (up to `featuredLimit`), the stats-band
-     * totals and a sample of students for the hero's proof row — four
+     * totals and a sample of students for the hero's proof row — six
      * queries total.
      */
     get(featuredLimit = 3): LandingPageData {

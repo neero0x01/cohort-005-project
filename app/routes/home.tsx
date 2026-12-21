@@ -89,13 +89,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link
-            to="/"
-            className="font-display text-2xl font-black tracking-tight"
-          >
-            Cadence<span className="text-spark">.</span>
-          </Link>
-          <nav className="flex items-center gap-6">
+          <Logo className="text-2xl" />
+          <nav aria-label="Primary" className="flex items-center gap-6">
             <Link
               to="/courses"
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -251,12 +246,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <footer className="border-t border-border py-10">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Link
-              to="/"
-              className="font-display text-xl font-black tracking-tight"
-            >
-              Cadence<span className="text-spark">.</span>
-            </Link>
+            <Logo className="text-xl" />
             <p className="mt-1 text-sm text-muted-foreground">
               Structured courses, learned at your own pace.
             </p>
@@ -306,6 +296,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         countries={countries}
       />
     </div>
+  );
+}
+
+function Logo({ className }: { className?: string }) {
+  return (
+    <Link
+      to="/"
+      className={cn("font-display font-black tracking-tight", className)}
+    >
+      Cadence<span className="text-spark">.</span>
+    </Link>
   );
 }
 

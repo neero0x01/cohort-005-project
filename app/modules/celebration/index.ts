@@ -1,4 +1,4 @@
-import { purchaseWelcomePath } from "./lib/just-purchased";
+import { justPurchasedPath, purchaseWelcomePath } from "./lib/just-purchased";
 import { usePurchaseCelebration } from "./lib/purchase-celebration";
 
-export { purchaseWelcomePath, usePurchaseCelebration };
+export { justPurchasedPath, purchaseWelcomePath, usePurchaseCelebration };

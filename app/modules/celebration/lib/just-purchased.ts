@@ -2,8 +2,12 @@
 // is what ties one burst of confetti to one purchase.
 const JUST_PURCHASED = "just_purchased";
 
+export function justPurchasedPath(path: string): string {
+  return `${path}?${JUST_PURCHASED}=1`;
+}
+
 export function purchaseWelcomePath(slug: string): string {
-  return `/courses/${slug}/welcome?${JUST_PURCHASED}=1`;
+  return justPurchasedPath(`/courses/${slug}/welcome`);
 }
 
 export function isJustPurchased(searchParams: URLSearchParams): boolean {

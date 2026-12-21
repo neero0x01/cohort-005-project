@@ -5,7 +5,11 @@ import { createRoot } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import confetti from "canvas-confetti";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { purchaseWelcomePath, usePurchaseCelebration } from "../index";
+import {
+  justPurchasedPath,
+  purchaseWelcomePath,
+  usePurchaseCelebration,
+} from "../index";
 
 vi.mock("canvas-confetti", () => ({ default: vi.fn() }));
 
@@ -59,6 +63,12 @@ describe("purchaseWelcomePath", () => {
     expect(purchaseWelcomePath("design-systems-with-tailwind")).toBe(
       "/courses/design-systems-with-tailwind/welcome?just_purchased=1"
     );
+  });
+});
+
+describe("justPurchasedPath", () => {
+  it("flags any post-purchase landing path", () => {
+    expect(justPurchasedPath("/team")).toBe("/team?just_purchased=1");
   });
 });
 

@@ -21,6 +21,8 @@ import { UserAvatar } from "~/components/user-avatar";
 import { DevUI } from "~/components/dev-ui";
 import { useDarkMode } from "~/modules/theme";
 import { landingPage } from "~/modules/landing/index.server";
+import type { FeaturedCourse } from "~/modules/landing/index.server";
+import { cn } from "~/lib/utils";
 import { getCurrentUserId, getDevCountry } from "~/lib/session";
 import { getCountryTierInfo, COUNTRIES } from "~/lib/ppp";
 import { eq } from "drizzle-orm";
@@ -47,7 +49,8 @@ export function meta() {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const landing = landingPage.get(3);
+  // One course for the hero spotlight, up to three more for the grid.
+  const landing = landingPage.get(4);
   const users = getAllUsers();
   const currentUserId = await getCurrentUserId(request);
   const currentUser = currentUserId ? getUserById(currentUserId) : null;
@@ -80,7 +83,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     countries,
   } = loaderData;
   const { isDark, toggleDarkMode } = useDarkMode();
-  const spotlight = featuredCourses[0];
+  const [spotlight, ...gridCourses] = featuredCourses;
 
   return (
     <div className="min-h-screen bg-background">
@@ -163,7 +166,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <div className="flex -space-x-3">
                   {studentFaces.map((student) => (
                     <UserAvatar
-                      key={student.name}
+                      key={student.id}
                       name={student.name}
                       avatarUrl={student.avatarUrl}
                       className="size-10 border-2 border-background"
@@ -181,49 +184,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             )}
           </div>
 
-          {spotlight && (
-            <Link to={`/courses/${spotlight.slug}`} className="group block">
-              <Card className="overflow-hidden pt-0 transition-shadow group-hover:shadow-lg">
-                <div className="relative">
-                  <CourseImage
-                    src={spotlight.coverImageUrl}
-                    alt={spotlight.title}
-                    className="aspect-video w-full object-cover"
-                  />
-                  <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-card-foreground backdrop-blur">
-                    Featured
-                  </span>
-                </div>
-                <CardHeader>
-                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    {spotlight.categoryName}
-                  </p>
-                  <h2 className="text-2xl font-bold leading-snug tracking-tight group-hover:text-primary">
-                    {spotlight.title}
-                  </h2>
-                </CardHeader>
-                <CardContent>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {spotlight.description}
-                  </p>
-                </CardContent>
-                <CardFooter className="flex items-center justify-between text-sm text-muted-foreground">
-                  <span className="flex items-center gap-2">
-                    <UserAvatar
-                      name={spotlight.instructorName}
-                      avatarUrl={spotlight.instructorAvatarUrl}
-                      className="size-6"
-                    />
-                    {spotlight.instructorName}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <BookOpen className="size-3" />
-                    {spotlight.lessonCount} lessons
-                  </span>
-                </CardFooter>
-              </Card>
-            </Link>
-          )}
+          {spotlight && <CourseCard course={spotlight} featured />}
         </div>
       </section>
 
@@ -261,7 +222,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      {featuredCourses.length > 0 && (
+      {gridCourses.length > 0 && (
         <section className="mx-auto max-w-6xl px-6 py-20">
           <div className="mb-10 flex items-end justify-between">
             <div>
@@ -280,40 +241,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </Button>
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredCourses.map((course) => (
-              <Link
-                key={course.id}
-                to={`/courses/${course.slug}`}
-                className="group"
-              >
-                <Card className="h-full overflow-hidden pt-0 transition-shadow group-hover:shadow-md">
-                  <CourseImage
-                    src={course.coverImageUrl}
-                    alt={course.title}
-                    className="aspect-video w-full object-cover"
-                  />
-                  <CardHeader>
-                    <h3 className="font-semibold leading-snug group-hover:text-primary">
-                      {course.title}
-                    </h3>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="line-clamp-2 text-sm text-muted-foreground">
-                      {course.description}
-                    </p>
-                  </CardContent>
-                  <CardFooter className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <User className="size-3" />
-                      {course.instructorName}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <BookOpen className="size-3" />
-                      {course.lessonCount} lessons
-                    </span>
-                  </CardFooter>
-                </Card>
-              </Link>
+            {gridCourses.map((course) => (
+              <CourseCard key={course.id} course={course} />
             ))}
           </div>
         </section>
@@ -377,5 +306,81 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         countries={countries}
       />
     </div>
+  );
+}
+
+function CourseCard({
+  course,
+  featured = false,
+}: {
+  course: FeaturedCourse;
+  featured?: boolean;
+}) {
+  return (
+    <Link to={`/courses/${course.slug}`} className="group block">
+      <Card
+        className={cn(
+          "overflow-hidden pt-0 transition-shadow",
+          featured ? "group-hover:shadow-lg" : "h-full group-hover:shadow-md"
+        )}
+      >
+        <div className="relative">
+          <CourseImage
+            src={course.coverImageUrl}
+            alt={course.title}
+            className="aspect-video w-full object-cover"
+          />
+          {featured && (
+            <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-card-foreground backdrop-blur">
+              Featured
+            </span>
+          )}
+        </div>
+        <CardHeader>
+          {featured && (
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              {course.categoryName}
+            </p>
+          )}
+          {featured ? (
+            <h2 className="text-2xl font-bold leading-snug tracking-tight group-hover:text-primary">
+              {course.title}
+            </h2>
+          ) : (
+            <h3 className="font-semibold leading-snug group-hover:text-primary">
+              {course.title}
+            </h3>
+          )}
+        </CardHeader>
+        <CardContent>
+          <p className="line-clamp-2 text-sm text-muted-foreground">
+            {course.description}
+          </p>
+        </CardContent>
+        <CardFooter
+          className={cn(
+            "flex items-center justify-between text-muted-foreground",
+            featured ? "text-sm" : "text-xs"
+          )}
+        >
+          <span className="flex items-center gap-2">
+            {featured ? (
+              <UserAvatar
+                name={course.instructorName}
+                avatarUrl={course.instructorAvatarUrl}
+                className="size-6"
+              />
+            ) : (
+              <User className="size-3" />
+            )}
+            {course.instructorName}
+          </span>
+          <span className="flex items-center gap-1">
+            <BookOpen className="size-3" />
+            {course.lessonCount} lessons
+          </span>
+        </CardFooter>
+      </Card>
+    </Link>
   );
 }

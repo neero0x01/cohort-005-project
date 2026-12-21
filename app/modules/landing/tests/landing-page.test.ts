@@ -23,19 +23,19 @@ beforeEach(() => {
 // Rows go in directly: no module writes courses, modules or lessons yet, so
 // the fixtures live here where a schema change touches only this block.
 
-let slugCounter = 0;
+let fixtureCounter = 0;
 
 function addUser(
   name: string,
   role = UserRole.Student,
   avatarUrl: string | null = null
 ) {
-  slugCounter += 1;
+  fixtureCounter += 1;
   return db
     .insert(schema.users)
     .values({
       name,
-      email: `user-${slugCounter}@example.com`,
+      email: `user-${fixtureCounter}@example.com`,
       role,
       avatarUrl,
     })
@@ -50,12 +50,12 @@ function addCourse(
     createdAt = NOON,
   }: { status?: CourseStatus; createdAt?: string } = {}
 ) {
-  slugCounter += 1;
+  fixtureCounter += 1;
   return db
     .insert(schema.courses)
     .values({
       title,
-      slug: `course-${slugCounter}`,
+      slug: `course-${fixtureCounter}`,
       description: `${title} description`,
       salesCopy: markdown(`## ${title}`),
       instructorId: instructor.id,

@@ -24,6 +24,7 @@ import {
   listTeamLicences,
   type SeatAvailability,
 } from "~/lib/refunds.server";
+import { usePurchaseCelebration } from "~/modules/celebration";
 import { formatPrice } from "~/lib/utils";
 
 function getTeamForAdmin(userId: number) {
@@ -195,6 +196,7 @@ function CopyButton({ code }: { code: string }) {
 
 export default function Team({ loaderData }: Route.ComponentProps) {
   const { courseStats, couponRows, teamLicences } = loaderData;
+  usePurchaseCelebration();
   const [courseFilter, setCourseFilter] = useState<number | "all">("all");
 
   const filteredCoupons =

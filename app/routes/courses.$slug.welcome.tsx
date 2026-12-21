@@ -4,6 +4,7 @@ import { db } from "~/db";
 import { courses, categories, users, modules, lessons } from "~/db/schema";
 import { eq, or } from "drizzle-orm";
 import { coursePermissions } from "~/modules/permissions/course-permissions.server";
+import { usePurchaseCelebration } from "~/modules/celebration";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { PartyPopper, MessageCircle, PlayCircle } from "lucide-react";
@@ -106,6 +107,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export default function Welcome({ loaderData }: Route.ComponentProps) {
   const { course, discordInviteUrl } = loaderData;
+  usePurchaseCelebration();
 
   const firstLessonId =
     course.modules.length > 0 && course.modules[0].lessons.length > 0

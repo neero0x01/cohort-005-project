@@ -1,9 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 export const THEME_STORAGE_KEY = "cadence-theme";
 
 export function isDarkMode(stored: string | null): boolean {
   return stored === "dark";
+}
+
+/** The `"dark" | "light"` spelling both localStorage and sonner's `theme` prop use. */
+export function themeName(isDark: boolean): "dark" | "light" {
+  return isDark ? "dark" : "light";
 }
 
 /**
@@ -22,26 +27,40 @@ export function themeBootScript(): string {
 })();`;
 }
 
-/** Dark-mode state synced with the `<html>` class and localStorage. */
+function readIsDark(): boolean {
+  return document.documentElement.classList.contains("dark");
+}
+
+function subscribeIsDark(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
+
+/**
+ * The `<html>` class is the one place every reader can see the current mode,
+ * so observing it keeps all callers in sync — a per-instance copy would go
+ * stale for every reader except the one that toggled.
+ */
+export function useIsDark(): boolean {
+  return useSyncExternalStore(subscribeIsDark, readIsDark, () => false);
+}
+
 export function useDarkMode(): {
   isDark: boolean;
   toggleDarkMode: () => void;
 } {
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-  }, []);
+  const isDark = useIsDark();
 
   const toggleDarkMode = useCallback(() => {
-    setIsDark((previous) => {
-      const next = !previous;
-      document.documentElement.classList.toggle("dark", next);
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
-      } catch {}
-      return next;
-    });
+    const next = !readIsDark();
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, themeName(next));
+    } catch {}
   }, []);
 
   return { isDark, toggleDarkMode };

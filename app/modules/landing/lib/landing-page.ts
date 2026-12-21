@@ -26,6 +26,7 @@ export type FeaturedCourse = {
 };
 
 export type StudentFace = {
+  id: number;
   name: string;
   avatarUrl: string | null;
 };
@@ -107,7 +108,7 @@ function getTotals(db: Db) {
 
 function getStudentFaces(db: Db): StudentFace[] {
   return db
-    .select({ name: users.name, avatarUrl: users.avatarUrl })
+    .select({ id: users.id, name: users.name, avatarUrl: users.avatarUrl })
     .from(users)
     .where(eq(users.role, UserRole.Student))
     .orderBy(desc(users.createdAt))

@@ -1,7 +1,7 @@
 export type CourseCardBadge = "your-course" | "enrolled";
 
 export type CourseCardDescription = {
-  /** The badge beside the category, or null when the card shows none. */
+  /** Rendered beside the category. */
   badge: CourseCardBadge | null;
   /**
    * Whether the footer still shows a price. A price is a buying signal: on a

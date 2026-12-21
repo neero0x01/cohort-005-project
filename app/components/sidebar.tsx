@@ -189,6 +189,7 @@ export function Sidebar({
               <NavLink
                 key={course.courseId}
                 to={`/courses/${course.slug}`}
+                title={course.title}
                 className={({ isActive }) =>
                   cn(
                     "block rounded-md px-3 py-2 transition-colors",
@@ -234,7 +235,10 @@ export function Sidebar({
               avatarUrl={currentUser.avatarUrl}
             />
             <div className="flex-1 min-w-0">
-              <div className="truncate text-sm font-medium">
+              <div
+                className="truncate text-sm font-medium"
+                title={currentUser.name}
+              >
                 {currentUser.name}
               </div>
               <div className="truncate text-xs capitalize text-sidebar-foreground/50">

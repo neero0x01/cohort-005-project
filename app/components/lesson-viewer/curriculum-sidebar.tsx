@@ -89,6 +89,7 @@ export function CurriculumSidebar({
                         <li key={l.id}>
                           <Link
                             to={`/courses/${course.slug}/lessons/${l.id}`}
+                            title={l.title}
                             className={cn(
                               "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors",
                               isCurrent

@@ -6,6 +6,7 @@ import {
   THEME_RADIUS,
   THEME_STORAGE_KEY,
   themeBootScript,
+  themeName,
   themeTokens,
 } from "../index";
 
@@ -130,6 +131,13 @@ describe("isDarkMode", () => {
     expect(isDarkMode("dark")).toBe(true);
     expect(isDarkMode("light")).toBe(false);
     expect(isDarkMode(null)).toBe(false);
+  });
+});
+
+describe("themeName", () => {
+  it("spells the mode the way localStorage and sonner expect", () => {
+    expect(themeName(true)).toBe("dark");
+    expect(themeName(false)).toBe("light");
   });
 });
 

@@ -2,6 +2,7 @@ import {
   isDarkMode,
   THEME_STORAGE_KEY,
   themeBootScript,
+  themeName,
   useDarkMode,
   useIsDark,
 } from "./lib/dark-mode";
@@ -11,6 +12,7 @@ export {
   isDarkMode,
   THEME_STORAGE_KEY,
   themeBootScript,
+  themeName,
   useDarkMode,
   useIsDark,
 };

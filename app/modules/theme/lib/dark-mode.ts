@@ -6,6 +6,11 @@ export function isDarkMode(stored: string | null): boolean {
   return stored === "dark";
 }
 
+/** The `"dark" | "light"` spelling both localStorage and sonner's `theme` prop use. */
+export function themeName(isDark: boolean): "dark" | "light" {
+  return isDark ? "dark" : "light";
+}
+
 /**
  * The inline script `app/root.tsx` runs before hydration so a returning dark
  * mode reader never sees a light-mode flash. It must stay dependency-free:
@@ -44,7 +49,6 @@ export function useIsDark(): boolean {
   return useSyncExternalStore(subscribeIsDark, readIsDark, () => false);
 }
 
-/** Dark-mode state synced with the `<html>` class and localStorage. */
 export function useDarkMode(): {
   isDark: boolean;
   toggleDarkMode: () => void;
@@ -55,7 +59,7 @@ export function useDarkMode(): {
     const next = !readIsDark();
     document.documentElement.classList.toggle("dark", next);
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+      localStorage.setItem(THEME_STORAGE_KEY, themeName(next));
     } catch {}
   }, []);
 

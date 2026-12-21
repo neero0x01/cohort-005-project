@@ -8,7 +8,7 @@ import {
   tolerateNotificationFailure,
 } from "~/lib/notifications.server";
 import { Toaster } from "sonner";
-import { useIsDark } from "~/modules/theme";
+import { themeName, useIsDark } from "~/modules/theme";
 import { getCurrentUserId, getDevCountry } from "~/lib/session";
 import { getCountryTierInfo, COUNTRIES } from "~/lib/ppp";
 import { eq, and, or, sql, desc } from "drizzle-orm";
@@ -273,7 +273,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           position="bottom-right"
           richColors
           closeButton
-          theme={isDark ? "dark" : "light"}
+          theme={themeName(isDark)}
         />
       </div>
     </NotificationFeedProvider>

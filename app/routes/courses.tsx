@@ -26,6 +26,7 @@ import { AlertTriangle, BookOpen, Search } from "lucide-react";
 import { CourseImage } from "~/components/course-image";
 import { UserAvatar } from "~/components/user-avatar";
 import { getCurrentUserId } from "~/lib/session";
+import { describeCourseCard } from "~/modules/course-catalog";
 import { formatPrice } from "~/lib/utils";
 import { resolveCountry } from "~/lib/country.server";
 import { calculatePppPrice } from "~/lib/ppp";
@@ -327,6 +328,7 @@ export async function loader({ request, url }: Route.LoaderArgs) {
     return {
       ...course,
       lessonCount: getLessonCountForCourse(course.id),
+      enrolled: userProgress !== undefined,
       progress: userProgress?.progress ?? null,
       completedLessons: userProgress?.completedLessons ?? null,
       pppPrice,
@@ -452,85 +454,101 @@ export default function CourseCatalog({ loaderData }: Route.ComponentProps) {
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((course) => (
-            <Link
-              key={course.id}
-              to={`/courses/${course.slug}`}
-              className="group"
-            >
-              <Card className="h-full overflow-hidden pt-0 transition-shadow group-hover:shadow-md">
-                <div className="aspect-video overflow-hidden">
-                  <CourseImage
-                    src={course.coverImageUrl}
-                    alt={course.title}
-                    className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                  />
-                </div>
-                <CardHeader>
-                  <div className="mb-1 flex items-center gap-2 text-xs font-medium">
-                    <span className="text-primary">{course.categoryName}</span>
-                    {currentUserId !== null &&
-                      course.instructorId === currentUserId && (
+          {courses.map((course) => {
+            const card = describeCourseCard({
+              viewerId: currentUserId,
+              instructorId: course.instructorId,
+              enrolled: course.enrolled,
+            });
+            return (
+              <Link
+                key={course.id}
+                to={`/courses/${course.slug}`}
+                className="group"
+              >
+                <Card className="h-full overflow-hidden pt-0 transition-shadow group-hover:shadow-md">
+                  <div className="aspect-video overflow-hidden">
+                    <CourseImage
+                      src={course.coverImageUrl}
+                      alt={course.title}
+                      className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                    />
+                  </div>
+                  <CardHeader>
+                    <div className="mb-1 flex items-center gap-2 text-xs font-medium">
+                      <span className="text-primary">
+                        {course.categoryName}
+                      </span>
+                      {card.badge === "your-course" && (
                         <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                           Your Course
                         </span>
                       )}
-                  </div>
-                  <h3 className="text-lg font-semibold leading-tight group-hover:text-primary">
-                    {course.title}
-                  </h3>
-                  <StarRating
-                    average={course.ratingAverage}
-                    count={course.ratingCount}
-                    className="mt-1"
-                  />
-                </CardHeader>
-                <CardContent>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
-                    {course.description}
-                  </p>
-                </CardContent>
-                {course.progress !== null && course.progress > 0 && (
-                  <CardContent className="pt-0">
-                    <div className="mb-1 flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">
-                        {course.completedLessons} / {course.lessonCount} lessons
-                      </span>
-                      <span className="font-medium">{course.progress}%</span>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full rounded-full bg-primary transition-all"
-                        style={{ width: `${course.progress}%` }}
-                      />
-                    </div>
-                  </CardContent>
-                )}
-                <CardFooter className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <UserAvatar
-                      name={course.instructorName}
-                      avatarUrl={course.instructorAvatarUrl}
-                      className="size-5"
-                    />
-                    {course.instructorName}
-                  </span>
-                  <span className="font-semibold text-foreground">
-                    {course.pppPrice < course.price ? (
-                      <span className="flex items-center gap-1.5">
-                        <span className="text-xs line-through text-muted-foreground font-normal">
-                          {formatPrice(course.price)}
+                      {card.badge === "enrolled" && (
+                        <span className="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                          Enrolled
                         </span>
-                        {formatPrice(course.pppPrice)}
+                      )}
+                    </div>
+                    <h3 className="text-lg font-semibold leading-tight group-hover:text-primary">
+                      {course.title}
+                    </h3>
+                    <StarRating
+                      average={course.ratingAverage}
+                      count={course.ratingCount}
+                      className="mt-1"
+                    />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="line-clamp-2 text-sm text-muted-foreground">
+                      {course.description}
+                    </p>
+                  </CardContent>
+                  {course.progress !== null && course.progress > 0 && (
+                    <CardContent className="pt-0">
+                      <div className="mb-1 flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">
+                          {course.completedLessons} / {course.lessonCount}{" "}
+                          lessons
+                        </span>
+                        <span className="font-medium">{course.progress}%</span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-primary transition-all"
+                          style={{ width: `${course.progress}%` }}
+                        />
+                      </div>
+                    </CardContent>
+                  )}
+                  <CardFooter className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <UserAvatar
+                        name={course.instructorName}
+                        avatarUrl={course.instructorAvatarUrl}
+                        className="size-5"
+                      />
+                      {course.instructorName}
+                    </span>
+                    {card.showPrice && (
+                      <span className="font-semibold text-foreground">
+                        {course.pppPrice < course.price ? (
+                          <span className="flex items-center gap-1.5">
+                            <span className="text-xs line-through text-muted-foreground font-normal">
+                              {formatPrice(course.price)}
+                            </span>
+                            {formatPrice(course.pppPrice)}
+                          </span>
+                        ) : (
+                          formatPrice(course.price)
+                        )}
                       </span>
-                    ) : (
-                      formatPrice(course.price)
                     )}
-                  </span>
-                </CardFooter>
-              </Card>
-            </Link>
-          ))}
+                  </CardFooter>
+                </Card>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

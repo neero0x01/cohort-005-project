@@ -14,6 +14,10 @@ export function isJustPurchased(searchParams: URLSearchParams): boolean {
   return searchParams.get(JUST_PURCHASED) === "1";
 }
 
-export function clearJustPurchased(searchParams: URLSearchParams): void {
-  searchParams.delete(JUST_PURCHASED);
+export function withoutJustPurchased(
+  searchParams: URLSearchParams
+): URLSearchParams {
+  const next = new URLSearchParams(searchParams);
+  next.delete(JUST_PURCHASED);
+  return next;
 }

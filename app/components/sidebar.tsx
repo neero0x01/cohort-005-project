@@ -1,6 +1,6 @@
 import { NavLink, Form } from "react-router";
 import { cn } from "~/lib/utils";
-import { useDarkMode } from "~/modules/theme";
+import { ThemePicker } from "~/components/theme-picker";
 import { UserRole } from "~/db/schema";
 import { UserAvatar } from "~/components/user-avatar";
 import { NotificationBell } from "~/components/notification-feed";
@@ -16,8 +16,6 @@ import {
   Receipt,
   Users,
   UsersRound,
-  Moon,
-  Sun,
   LogOut,
   Settings,
 } from "lucide-react";
@@ -127,7 +125,6 @@ export function Sidebar({
   isTeamAdmin = false,
 }: SidebarProps) {
   const currentUserRole = currentUser?.role ?? null;
-  const { isDark, toggleDarkMode } = useDarkMode();
 
   return (
     <aside className="flex h-screen w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
@@ -220,13 +217,7 @@ export function Sidebar({
       )}
 
       <div className="border-t border-sidebar-border p-3 space-y-1">
-        <button
-          onClick={toggleDarkMode}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-        >
-          {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
-          {isDark ? "Light Mode" : "Dark Mode"}
-        </button>
+        <ThemePicker className="w-full" />
 
         {currentUser && (
           <div className="flex items-center gap-3 rounded-md px-3 py-2">

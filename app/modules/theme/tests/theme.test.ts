@@ -3,12 +3,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   isDarkMode,
-  THEME_RADIUS,
   THEME_STORAGE_KEY,
   themeBootScript,
-  themeName,
-  themeTokens,
-} from "../index";
+  themePreference,
+} from "../dark-mode";
+import { THEME_RADIUS, themeTokens } from "../index";
 
 function appCss(): string {
   return readFileSync(
@@ -126,27 +125,47 @@ describe("THEME_STORAGE_KEY", () => {
   });
 });
 
-describe("isDarkMode", () => {
-  it("is dark only when the stored value is 'dark'", () => {
-    expect(isDarkMode("dark")).toBe(true);
-    expect(isDarkMode("light")).toBe(false);
-    expect(isDarkMode(null)).toBe(false);
+describe("themePreference", () => {
+  it("reads stored 'light' and 'dark' back as-is", () => {
+    expect(themePreference("light")).toBe("light");
+    expect(themePreference("dark")).toBe("dark");
+    expect(themePreference("system")).toBe("system");
+  });
+
+  it("treats no stored choice — or an unreadable one — as system", () => {
+    expect(themePreference(null)).toBe("system");
+    expect(themePreference("sepia")).toBe("system");
   });
 });
 
-describe("themeName", () => {
-  it("spells the mode the way localStorage and sonner expect", () => {
-    expect(themeName(true)).toBe("dark");
-    expect(themeName(false)).toBe("light");
+describe("isDarkMode", () => {
+  it("honours a pinned pick over the OS", () => {
+    expect(isDarkMode("dark", false)).toBe(true);
+    expect(isDarkMode("dark", true)).toBe(true);
+    expect(isDarkMode("light", true)).toBe(false);
+    expect(isDarkMode("light", false)).toBe(false);
+  });
+
+  it("follows the OS when the preference is system or unset", () => {
+    expect(isDarkMode("system", true)).toBe(true);
+    expect(isDarkMode("system", false)).toBe(false);
+    expect(isDarkMode(null, true)).toBe(true);
+    expect(isDarkMode(null, false)).toBe(false);
+    expect(isDarkMode("sepia", true)).toBe(true);
   });
 });
 
 describe("themeBootScript", () => {
-  it("reads the theme storage key and adds the dark class", () => {
+  it("reads the theme storage key and consults the OS", () => {
     const script = themeBootScript();
     expect(script).toContain(THEME_STORAGE_KEY);
     expect(script).toContain("localStorage.getItem");
-    expect(script).toContain("classList.add('dark')");
+    expect(script).toContain("prefers-color-scheme: dark");
+  });
+
+  it("keeps listening so a theme left on system tracks the OS", () => {
+    expect(themeBootScript()).toContain("change");
+    expect(themeBootScript()).toContain("addEventListener");
   });
 
   it("fails silently when storage is unavailable", () => {

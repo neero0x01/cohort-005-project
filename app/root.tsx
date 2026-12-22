@@ -9,7 +9,7 @@ import {
 } from "react-router";
 
 import { siteFontLinks } from "~/modules/typography";
-import { themeBootScript } from "~/modules/theme";
+import { themeBootScript } from "~/modules/theme/dark-mode";
 import type { Route } from "./+types/root";
 import "./app.css";
 

@@ -1,4 +1,9 @@
-import { Link, data, isRouteErrorResponse } from "react-router";
+import {
+  Link,
+  data,
+  isRouteErrorResponse,
+  type ShouldRevalidateFunctionArgs,
+} from "react-router";
 import type { Route } from "./+types/instructor.$courseId";
 import { z } from "zod";
 import { coursePermissions } from "~/modules/permissions/course-permissions.server";
@@ -113,6 +118,24 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const { students, quizCount } = roster.list(courseId);
 
   return { course, lessonCount, enrollmentCount, students, quizCount };
+}
+
+// The roster filters and sorts in the component, so a GET that only changes
+// the search string has nothing new for the loader to fetch.
+export function shouldRevalidate({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  if (
+    !formMethod &&
+    currentUrl.pathname === nextUrl.pathname &&
+    currentUrl.search !== nextUrl.search
+  ) {
+    return false;
+  }
+  return defaultShouldRevalidate;
 }
 
 export async function action({ params, request }: Route.ActionArgs) {

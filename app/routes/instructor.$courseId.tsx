@@ -30,6 +30,34 @@ import {
   Users,
 } from "lucide-react";
 
+const idList = z
+  .string()
+  .min(1, "Missing IDs.")
+  .transform((raw, context) => {
+    try {
+      return JSON.parse(raw) as unknown;
+    } catch {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Missing IDs.",
+      });
+      return z.NEVER;
+    }
+  })
+  .pipe(z.array(z.number().int()));
+
+const priceDollars = z
+  .string()
+  .trim()
+  .min(1, "Price cannot be empty.")
+  .transform(Number)
+  .pipe(
+    z
+      .number()
+      .min(0, "Price must be a non-negative number.")
+      .max(9999.99, "Price cannot exceed $9,999.99.")
+  );
+
 const courseEditorActionSchema = z.discriminatedUnion("intent", [
   z.object({
     intent: z.literal("update-title"),
@@ -43,7 +71,7 @@ const courseEditorActionSchema = z.discriminatedUnion("intent", [
     intent: z.literal("update-status"),
     status: z.nativeEnum(CourseStatus),
   }),
-  z.object({ intent: z.literal("update-price"), price: z.string() }),
+  z.object({ intent: z.literal("update-price"), price: priceDollars }),
   z.object({ intent: z.literal("update-ppp-enabled"), pppEnabled: z.string() }),
   z.object({
     intent: z.literal("add-module"),
@@ -70,12 +98,12 @@ const courseEditorActionSchema = z.discriminatedUnion("intent", [
   }),
   z.object({
     intent: z.literal("reorder-modules"),
-    moduleIds: z.string().min(1, "Missing module IDs."),
+    moduleIds: idList,
   }),
   z.object({
     intent: z.literal("reorder-lessons"),
     moduleId: z.coerce.number().int(),
-    lessonIds: z.string().min(1, "Missing lesson IDs."),
+    lessonIds: idList,
   }),
   z.object({
     intent: z.literal("move-lesson"),
@@ -180,17 +208,7 @@ export async function action({ params, request }: Route.ActionArgs) {
   }
 
   if (intent === "update-price") {
-    const priceDollars = parseFloat(parsed.data.price);
-    if (isNaN(priceDollars) || priceDollars < 0) {
-      return data(
-        { error: "Price must be a non-negative number." },
-        { status: 400 }
-      );
-    }
-    if (priceDollars > 9999.99) {
-      return data({ error: "Price cannot exceed $9,999.99." }, { status: 400 });
-    }
-    const priceCents = Math.round(priceDollars * 100);
+    const priceCents = Math.round(parsed.data.price * 100);
     courseEditor.updateCoursePrice(courseId, priceCents);
     return { success: true, field: "price" };
   }
@@ -274,13 +292,12 @@ export async function action({ params, request }: Route.ActionArgs) {
   }
 
   if (intent === "reorder-modules") {
-    const moduleIds: number[] = JSON.parse(parsed.data.moduleIds);
-    courseEditor.reorderModules(courseId, moduleIds);
+    courseEditor.reorderModules(courseId, parsed.data.moduleIds);
     return { success: true, field: "module-reorder" };
   }
 
   if (intent === "reorder-lessons") {
-    const { moduleId, lessonIds: lessonIdsJson } = parsed.data;
+    const { moduleId, lessonIds } = parsed.data;
     const mod = courseEditor.getModuleById(moduleId);
     if (!mod || mod.courseId !== courseId) {
       return data(
@@ -288,7 +305,6 @@ export async function action({ params, request }: Route.ActionArgs) {
         { status: 404 }
       );
     }
-    const lessonIds: number[] = JSON.parse(lessonIdsJson);
     courseEditor.reorderLessons(moduleId, lessonIds);
     return { success: true, field: "lesson-reorder" };
   }

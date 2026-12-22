@@ -7,19 +7,11 @@ import {
   CardFooter,
   CardHeader,
 } from "~/components/ui/card";
-import {
-  BookOpen,
-  GraduationCap,
-  Users,
-  ArrowRight,
-  User,
-  Moon,
-  Sun,
-} from "lucide-react";
+import { BookOpen, GraduationCap, Users, ArrowRight, User } from "lucide-react";
 import { CourseImage } from "~/components/course-image";
 import { UserAvatar } from "~/components/user-avatar";
 import { DevUI } from "~/components/dev-ui";
-import { useDarkMode } from "~/modules/theme";
+import { ThemePicker } from "~/components/theme-picker";
 import { landingPage } from "~/modules/landing/index.server";
 import type { FeaturedCourse } from "~/modules/landing/index.server";
 import { cn } from "~/lib/utils";
@@ -82,7 +74,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     countryTierInfo,
     countries,
   } = loaderData;
-  const { isDark, toggleDarkMode } = useDarkMode();
   const [spotlight, ...gridCourses] = featuredCourses;
 
   return (
@@ -97,17 +88,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             >
               Courses
             </Link>
-            <button
-              onClick={toggleDarkMode}
-              className="rounded-md p-2 text-muted-foreground transition-colors hover:text-foreground"
-              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              {isDark ? (
-                <Sun className="size-4" />
-              ) : (
-                <Moon className="size-4" />
-              )}
-            </button>
+            <ThemePicker className="border-none shadow-none" />
             {currentUser ? (
               <Button asChild size="sm">
                 <Link to="/dashboard">Dashboard</Link>

@@ -55,12 +55,10 @@ export function deleteModule(db: Db, id: number) {
 
 export function reorderModules(db: Db, courseId: number, moduleIds: number[]) {
   db.transaction((tx) => {
-    for (let i = 0; i < moduleIds.length; i++) {
+    for (const [index, id] of moduleIds.entries()) {
       tx.update(modules)
-        .set({ position: i + 1 })
-        .where(
-          and(eq(modules.id, moduleIds[i]), eq(modules.courseId, courseId))
-        )
+        .set({ position: index + 1 })
+        .where(and(eq(modules.id, id), eq(modules.courseId, courseId)))
         .run();
     }
   });
@@ -130,12 +128,10 @@ export function deleteLesson(db: Db, id: number) {
 
 export function reorderLessons(db: Db, moduleId: number, lessonIds: number[]) {
   db.transaction((tx) => {
-    for (let i = 0; i < lessonIds.length; i++) {
+    for (const [index, id] of lessonIds.entries()) {
       tx.update(lessons)
-        .set({ position: i + 1 })
-        .where(
-          and(eq(lessons.id, lessonIds[i]), eq(lessons.moduleId, moduleId))
-        )
+        .set({ position: index + 1 })
+        .where(and(eq(lessons.id, id), eq(lessons.moduleId, moduleId)))
         .run();
     }
   });

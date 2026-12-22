@@ -38,7 +38,6 @@ export function useInlineField<
     }
   }, [isEditing]);
 
-  // Update local state when server responds with new data
   useEffect(() => {
     setEditValue(value);
   }, [value]);
@@ -95,7 +94,6 @@ export function useInlineForm(
     if (isAdding) inputRef.current?.focus();
   }, [isAdding]);
 
-  // Reset form after successful submission
   useEffect(() => {
     if (fetcher.state !== "idle" || !fetcher.data) return;
     if (fetcher.data.success) {

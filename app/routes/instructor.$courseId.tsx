@@ -370,7 +370,6 @@ export default function InstructorCourseEditor({
 
   return (
     <div className="mx-auto max-w-7xl p-6 lg:p-8">
-      {/* Breadcrumb */}
       <nav className="mb-6 text-sm text-muted-foreground">
         <Link to="/instructor" className="hover:text-foreground">
           My Courses
@@ -387,7 +386,6 @@ export default function InstructorCourseEditor({
         Back to My Courses
       </Link>
 
-      {/* Course Header with inline editing */}
       <div className="mb-8">
         <InlineEditableTitle value={course.title} courseId={course.id} />
         <div className="mt-2">
@@ -397,7 +395,6 @@ export default function InstructorCourseEditor({
           />
         </div>
 
-        {/* Stats row */}
         <div className="mt-4 flex flex-wrap items-center gap-4 px-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <BookOpen className="size-4" />
@@ -413,7 +410,6 @@ export default function InstructorCourseEditor({
         </div>
       </div>
 
-      {/* Tabs */}
       <Tabs defaultValue="content">
         <TabsList>
           <TabsTrigger value="content">

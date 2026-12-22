@@ -41,7 +41,6 @@ export type RosterSortDirection = "asc" | "desc";
 
 export type RosterStatusFilter = RosterStatus | "all";
 
-/** The filters and ordering the roster table is showing. */
 export type RosterView = {
   query: string;
   status: RosterStatusFilter;

@@ -48,7 +48,9 @@ describe("parseRosterView", () => {
     ).toEqual(DEFAULT_ROSTER_VIEW);
   });
 
-  it("reads a full view from the params and trims the query", () => {
+  it("reads a full view from the params and keeps the query as typed", () => {
+    // The query feeds a controlled input: trimming here would eat the space
+    // before the second word of a name as it is typed.
     expect(
       parseRosterView(
         new URLSearchParams({
@@ -59,7 +61,7 @@ describe("parseRosterView", () => {
         })
       )
     ).toEqual({
-      query: "ada",
+      query: "  ada  ",
       status: "in-progress",
       sort: "progress",
       direction: "desc",
@@ -208,6 +210,17 @@ describe("applyRosterView", () => {
       applyRosterView(roster, view({ query: "ANALYTICAL" })).map((s) => s.name)
     ).toEqual(["Ada Lovelace"]);
     expect(applyRosterView(roster, view({ query: "nobody" }))).toEqual([]);
+  });
+
+  it("matches a multi-word query and ignores padding", () => {
+    expect(
+      applyRosterView(roster, view({ query: "ada lovelace" })).map(
+        (s) => s.name
+      )
+    ).toEqual(["Ada Lovelace"]);
+    expect(
+      applyRosterView(roster, view({ query: "  zelda  " })).map((s) => s.name)
+    ).toEqual(["Zelda Brooks"]);
   });
 
   it("filters by each status", () => {

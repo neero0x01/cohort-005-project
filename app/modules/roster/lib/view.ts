@@ -56,7 +56,9 @@ export const DEFAULT_ROSTER_VIEW: RosterView = {
   direction: "asc",
 };
 
-const querySchema = z.string().trim().max(200).catch("");
+// No trim: the value feeds a controlled input, and a trimmed parse would eat
+// the space before the second word of a name as it is typed.
+const querySchema = z.string().max(200).catch("");
 const statusSchema = z
   .enum(["all", ...ROSTER_STATUSES])
   .catch(DEFAULT_ROSTER_VIEW.status);
@@ -150,7 +152,7 @@ export function applyRosterView(
   students: readonly RosterStudent[],
   view: RosterView
 ): RosterStudent[] {
-  const query = view.query.toLowerCase();
+  const query = view.query.trim().toLowerCase();
   const filtered = students.filter((student) => {
     if (view.status !== "all" && rosterStatus(student) !== view.status) {
       return false;

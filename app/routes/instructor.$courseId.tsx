@@ -142,10 +142,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   const lessonCount = courseEditor.getLessonCountForCourse(courseId);
-  const enrollmentCount = courseEditor.getEnrollmentCountForCourse(courseId);
   const { students, quizCount } = roster.list(courseId);
 
-  return { course, lessonCount, enrollmentCount, students, quizCount };
+  return { course, lessonCount, students, quizCount };
 }
 
 // The roster filters and sorts in the component, so a GET that only changes
@@ -365,8 +364,8 @@ export async function action({ params, request }: Route.ActionArgs) {
 export default function InstructorCourseEditor({
   loaderData,
 }: Route.ComponentProps) {
-  const { course, lessonCount, enrollmentCount, students, quizCount } =
-    loaderData;
+  const { course, lessonCount, students, quizCount } = loaderData;
+  const enrollmentCount = students.length;
 
   return (
     <div className="mx-auto max-w-7xl p-6 lg:p-8">

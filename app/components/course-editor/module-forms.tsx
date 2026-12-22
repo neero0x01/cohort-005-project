@@ -79,12 +79,7 @@ export function DeleteModuleButton({
   );
 }
 
-export function DeleteLessonButton({
-  lessonId,
-}: {
-  lessonId: number;
-  lessonTitle: string;
-}) {
+export function DeleteLessonButton({ lessonId }: { lessonId: number }) {
   const [confirming, setConfirming] = useState(false);
   const fetcher = useFetcher();
   useActionToast(fetcher, "Lesson deleted.");

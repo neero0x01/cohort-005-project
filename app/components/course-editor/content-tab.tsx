@@ -362,7 +362,7 @@ function LessonActions({
           <FileEdit className="size-3.5" />
         </Button>
       </Link>
-      <DeleteLessonButton lessonId={lesson.id} lessonTitle={lesson.title} />
+      <DeleteLessonButton lessonId={lesson.id} />
     </>
   );
 }

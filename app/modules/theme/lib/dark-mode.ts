@@ -18,10 +18,10 @@ export function themePreference(stored: string | null): ThemePreference {
  * OS; system — or no choice at all — hands the decision to `systemDark`.
  */
 export function isDarkMode(
-  stored: string | null,
+  preference: string | null,
   systemDark: boolean
 ): boolean {
-  return stored === "dark" || (stored !== "light" && systemDark);
+  return preference === "dark" || (preference !== "light" && systemDark);
 }
 
 /**
@@ -29,8 +29,10 @@ export function isDarkMode(
  * mode reader never sees a light-mode flash. It must stay dependency-free:
  * it runs as a string in the `<head>`, not as bundled code.
  *
- * The listener keeps a page with no mounted hook tracking the OS while the
- * choice is system; it re-reads storage so a pinned pick still wins.
+ * The listeners keep a page with no mounted hook tracking the OS and other
+ * tabs while the choice is system; they re-read storage so a pinned pick
+ * still wins. The dark/light resolution mirrors `isDarkMode` — the script
+ * can't import it, so keep them in step.
  */
 export function themeBootScript(): string {
   return `(function() {
@@ -43,6 +45,9 @@ export function themeBootScript(): string {
     };
     apply();
     if (mq !== null && mq.addEventListener) mq.addEventListener('change', apply);
+    window.addEventListener('storage', function(e) {
+      if (e.key === null || e.key === '${THEME_STORAGE_KEY}') apply();
+    });
   } catch (e) {}
 })();`;
 }

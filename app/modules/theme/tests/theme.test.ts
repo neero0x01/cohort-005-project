@@ -3,12 +3,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   isDarkMode,
-  THEME_RADIUS,
   THEME_STORAGE_KEY,
   themeBootScript,
   themePreference,
-  themeTokens,
-} from "../index";
+} from "../dark-mode";
+import { THEME_RADIUS, themeTokens } from "../index";
 
 function appCss(): string {
   return readFileSync(

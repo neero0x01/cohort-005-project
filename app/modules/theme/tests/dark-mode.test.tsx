@@ -10,7 +10,7 @@ import {
   themeBootScript,
   useDarkMode,
   useIsDark,
-} from "../index";
+} from "../dark-mode";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;

@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { themePreference, useDarkMode } from "~/modules/theme";
+import { themePreference, useDarkMode } from "~/modules/theme/dark-mode";
 
 const themeOptions = [
   { value: "system", label: "System", Icon: Monitor },

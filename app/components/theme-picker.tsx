@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { useDarkMode, type ThemePreference } from "~/modules/theme";
+import { themePreference, useDarkMode } from "~/modules/theme";
 
 const themeOptions = [
   { value: "system", label: "System", Icon: Monitor },
@@ -19,7 +19,7 @@ export function ThemePicker({ className }: { className?: string }) {
   return (
     <Select
       value={preference}
-      onValueChange={(value) => setThemePreference(value as ThemePreference)}
+      onValueChange={(value) => setThemePreference(themePreference(value))}
     >
       <SelectTrigger size="sm" aria-label="Theme" className={className}>
         <SelectValue />

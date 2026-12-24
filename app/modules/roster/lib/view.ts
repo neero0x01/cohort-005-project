@@ -18,6 +18,9 @@ export type RosterStudent = {
   email: string;
   enrolledAt: string;
   completedAt: string | null;
+  // Lapsed students lost their Enrollment but kept their progress; their
+  // purchase date stands in for enrolledAt.
+  lapsed: boolean;
   progress: number;
   quizScores: RosterQuizScore[];
 };
@@ -26,6 +29,7 @@ export const ROSTER_STATUSES = [
   "not-started",
   "in-progress",
   "completed",
+  "lapsed",
 ] as const;
 export type RosterStatus = (typeof ROSTER_STATUSES)[number];
 
@@ -33,6 +37,7 @@ export const ROSTER_STATUS_LABELS: Record<RosterStatus, string> = {
   "not-started": "Not Started",
   "in-progress": "In Progress",
   completed: "Completed",
+  lapsed: "Lapsed",
 };
 
 export const ROSTER_SORT_KEYS = ["name", "enrolled", "progress"] as const;
@@ -119,8 +124,9 @@ export function sortRosterBy(
  * and progress it already holds.
  */
 export function rosterStatus(
-  student: Pick<RosterStudent, "completedAt" | "progress">
+  student: Pick<RosterStudent, "completedAt" | "progress" | "lapsed">
 ): RosterStatus {
+  if (student.lapsed) return "lapsed";
   if (student.completedAt) return "completed";
   if (student.progress > 0) return "in-progress";
   return "not-started";

@@ -1,9 +1,4 @@
-import {
-  Link,
-  data,
-  isRouteErrorResponse,
-  type ShouldRevalidateFunctionArgs,
-} from "react-router";
+import { Link, data, isRouteErrorResponse } from "react-router";
 import type { Route } from "./+types/instructor.$courseId";
 import { z } from "zod";
 import { coursePermissions } from "~/modules/permissions/course-permissions.server";
@@ -18,7 +13,6 @@ import {
 import { ContentTab } from "~/components/course-editor/content-tab";
 import { SettingsTab } from "~/components/course-editor/settings-tab";
 import { SalesCopyTab } from "~/components/course-editor/sales-copy-tab";
-import { StudentsTab } from "~/components/course-editor/students-tab";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import {
@@ -142,27 +136,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   const lessonCount = courseEditor.getLessonCountForCourse(courseId);
-  const { students, quizCount } = roster.list(courseId);
+  const studentCount = roster.count(courseId);
 
-  return { course, lessonCount, students, quizCount };
-}
-
-// The roster filters and sorts in the component, so a GET that only changes
-// the search string has nothing new for the loader to fetch.
-export function shouldRevalidate({
-  currentUrl,
-  nextUrl,
-  formMethod,
-  defaultShouldRevalidate,
-}: ShouldRevalidateFunctionArgs) {
-  if (
-    !formMethod &&
-    currentUrl.pathname === nextUrl.pathname &&
-    currentUrl.search !== nextUrl.search
-  ) {
-    return false;
-  }
-  return defaultShouldRevalidate;
+  return { course, lessonCount, studentCount };
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
@@ -364,22 +340,13 @@ export async function action({ params, request }: Route.ActionArgs) {
 export default function InstructorCourseEditor({
   loaderData,
 }: Route.ComponentProps) {
-  const { course, lessonCount, students, quizCount } = loaderData;
-  const enrollmentCount = students.length;
+  const { course, lessonCount, studentCount } = loaderData;
 
   return (
-    <div className="mx-auto max-w-7xl p-6 lg:p-8">
-      <nav className="mb-6 text-sm text-muted-foreground">
-        <Link to="/instructor" className="hover:text-foreground">
-          My Courses
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-foreground">{course.title}</span>
-      </nav>
-
+    <div className="mx-auto max-w-5xl p-6 lg:p-8">
       <Link
         to="/instructor"
-        className="mb-4 inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
+        className="mb-6 inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="mr-1 size-4" />
         Back to My Courses
@@ -394,18 +361,18 @@ export default function InstructorCourseEditor({
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-4 px-3 text-sm text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 px-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <BookOpen className="size-4" />
             {lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}
           </span>
-          <span className="flex items-center gap-1.5">
+          <Link
+            to={`/instructor/${course.id}/students`}
+            className="flex items-center gap-1.5 hover:text-foreground"
+          >
             <Users className="size-4" />
-            {enrollmentCount} {enrollmentCount === 1 ? "student" : "students"}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            Slug: /courses/{course.slug}
-          </span>
+            {studentCount} {studentCount === 1 ? "student" : "students"}
+          </Link>
         </div>
       </div>
 
@@ -415,17 +382,13 @@ export default function InstructorCourseEditor({
             <BookOpen className="size-4" />
             Content
           </TabsTrigger>
-          <TabsTrigger value="settings">
-            <Settings className="size-4" />
-            Settings
-          </TabsTrigger>
           <TabsTrigger value="sales-copy">
             <FileText className="size-4" />
             Sales Copy
           </TabsTrigger>
-          <TabsTrigger value="students">
-            <Users className="size-4" />
-            Students
+          <TabsTrigger value="settings">
+            <Settings className="size-4" />
+            Settings
           </TabsTrigger>
         </TabsList>
 
@@ -433,16 +396,12 @@ export default function InstructorCourseEditor({
           <ContentTab course={course} />
         </TabsContent>
 
-        <TabsContent value="settings" className="mt-6">
-          <SettingsTab course={course} />
-        </TabsContent>
-
         <TabsContent value="sales-copy" className="mt-6">
           <SalesCopyTab salesCopy={course.salesCopy} />
         </TabsContent>
 
-        <TabsContent value="students" className="mt-6">
-          <StudentsTab students={students} quizCount={quizCount} />
+        <TabsContent value="settings" className="mt-6">
+          <SettingsTab course={course} />
         </TabsContent>
       </Tabs>
     </div>

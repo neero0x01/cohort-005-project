@@ -1,9 +1,11 @@
+import { useId } from "react";
 import { Link, useFetcher } from "react-router";
 import { Eye, Globe } from "lucide-react";
 import { CourseStatus } from "~/db/schema";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { Switch } from "~/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -11,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { useActionToast, type Fetcher } from "./hooks";
+import { useActionToast } from "./hooks";
 
 type SettingsCourse = {
   slug: string;
@@ -22,80 +24,85 @@ type SettingsCourse = {
 
 export function SettingsTab({ course }: { course: SettingsCourse }) {
   return (
-    <div className="space-y-6">
-      <StatusCard status={course.status} />
-      <PricingCard price={course.price} pppEnabled={course.pppEnabled} />
-      <LinksCard slug={course.slug} />
+    <Card>
+      <CardHeader>
+        <h2 className="text-lg font-semibold">Course Settings</h2>
+      </CardHeader>
+      <CardContent>
+        <div className="divide-y divide-border">
+          <StatusRow status={course.status} />
+          <PriceRow price={course.price} />
+          <PppRow pppEnabled={course.pppEnabled} />
+          <LinksRow slug={course.slug} />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SettingsRow({
+  label,
+  hint,
+  labelId,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  labelId?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4 first:pt-0 last:pb-0">
+      <div>
+        <p id={labelId} className="text-sm font-medium">
+          {label}
+        </p>
+        {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+      </div>
+      {children}
     </div>
   );
 }
 
-function StatusCard({ status }: { status: CourseStatus }) {
+function StatusRow({ status }: { status: CourseStatus }) {
   const fetcher = useFetcher();
+  const labelId = useId();
   useActionToast(fetcher, "Course status updated.");
 
-  function handleStatusChange(newStatus: string) {
-    fetcher.submit(
-      { intent: "update-status", status: newStatus },
-      { method: "post" }
-    );
-  }
-
   return (
-    <Card>
-      <CardHeader>
-        <h2 className="text-lg font-semibold">Course Status</h2>
-      </CardHeader>
-      <CardContent>
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">Status:</span>
-          <Select value={status} onValueChange={handleStatusChange}>
-            <SelectTrigger className="w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={CourseStatus.Draft}>Draft</SelectItem>
-              <SelectItem value={CourseStatus.Published}>Published</SelectItem>
-              <SelectItem value={CourseStatus.Archived}>Archived</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </CardContent>
-    </Card>
+    <SettingsRow
+      label="Status"
+      hint="Draft courses stay out of the catalog."
+      labelId={labelId}
+    >
+      <Select
+        value={status}
+        onValueChange={(newStatus) =>
+          fetcher.submit(
+            { intent: "update-status", status: newStatus },
+            { method: "post" }
+          )
+        }
+      >
+        <SelectTrigger className="w-36" aria-labelledby={labelId}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={CourseStatus.Draft}>Draft</SelectItem>
+          <SelectItem value={CourseStatus.Published}>Published</SelectItem>
+          <SelectItem value={CourseStatus.Archived}>Archived</SelectItem>
+        </SelectContent>
+      </Select>
+    </SettingsRow>
   );
 }
 
-function PricingCard({
-  price,
-  pppEnabled,
-}: {
-  price: number;
-  pppEnabled: boolean;
-}) {
-  const priceFetcher = useFetcher();
-  const pppFetcher = useFetcher();
-  useActionToast(priceFetcher, "Price updated.");
-  useActionToast(pppFetcher, "PPP setting updated.");
+function PriceRow({ price }: { price: number }) {
+  const fetcher = useFetcher();
+  useActionToast(fetcher, "Price updated.");
 
   return (
-    <Card>
-      <CardHeader>
-        <h2 className="text-lg font-semibold">Pricing</h2>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <PriceField price={price} fetcher={priceFetcher} />
-          <PppToggle pppEnabled={pppEnabled} fetcher={pppFetcher} />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function PriceField({ price, fetcher }: { price: number; fetcher: Fetcher }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="text-sm font-medium">Price:</span>
+    <SettingsRow label="Price">
       <div className="flex items-center gap-1">
         <span className="text-sm text-muted-foreground">$</span>
         <Input
@@ -125,68 +132,50 @@ function PriceField({ price, fetcher }: { price: number; fetcher: Fetcher }) {
           }}
         />
       </div>
-    </div>
+    </SettingsRow>
   );
 }
 
-function PppToggle({
-  pppEnabled,
-  fetcher,
-}: {
-  pppEnabled: boolean;
-  fetcher: Fetcher;
-}) {
+function PppRow({ pppEnabled }: { pppEnabled: boolean }) {
+  const fetcher = useFetcher();
+  const labelId = useId();
+  useActionToast(fetcher, "PPP setting updated.");
+
   return (
-    <div
-      className="flex items-center gap-2"
-      title="Purchasing Power Parity: applies location-based discounts for students in lower-income countries"
+    <SettingsRow
+      label="Purchasing Power Parity"
+      hint="Location-based discounts for students in lower-income countries."
+      labelId={labelId}
     >
-      <Globe className="size-4 text-muted-foreground" />
-      <span className="text-sm font-medium">PPP:</span>
-      <button
-        type="button"
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-          pppEnabled ? "bg-primary" : "bg-muted"
-        }`}
-        onClick={() => {
-          fetcher.submit(
-            {
-              intent: "update-ppp-enabled",
-              pppEnabled: String(!pppEnabled),
-            },
-            { method: "post" }
-          );
-        }}
-      >
-        <span
-          className={`inline-block size-4 transform rounded-full bg-white transition-transform ${
-            pppEnabled ? "translate-x-6" : "translate-x-1"
-          }`}
+      <div className="flex items-center gap-2">
+        <Globe className="size-4 text-muted-foreground" />
+        <Switch
+          checked={pppEnabled}
+          onCheckedChange={(checked) =>
+            fetcher.submit(
+              { intent: "update-ppp-enabled", pppEnabled: String(checked) },
+              { method: "post" }
+            )
+          }
+          aria-labelledby={labelId}
         />
-      </button>
-      <span className="text-xs text-muted-foreground">
-        {pppEnabled ? "On" : "Off"}
-      </span>
-    </div>
+        <span className="text-xs text-muted-foreground">
+          {pppEnabled ? "On" : "Off"}
+        </span>
+      </div>
+    </SettingsRow>
   );
 }
 
-function LinksCard({ slug }: { slug: string }) {
+function LinksRow({ slug }: { slug: string }) {
   return (
-    <Card>
-      <CardHeader>
-        <h2 className="text-lg font-semibold">Links</h2>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-wrap gap-3">
-          <Link to={`/courses/${slug}`}>
-            <Button variant="outline" size="sm">
-              <Eye className="mr-1.5 size-4" />
-              View Public Page
-            </Button>
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+    <SettingsRow label="Public page">
+      <Link to={`/courses/${slug}`}>
+        <Button variant="outline" size="sm">
+          <Eye className="mr-1.5 size-4" />
+          View Public Page
+        </Button>
+      </Link>
+    </SettingsRow>
   );
 }

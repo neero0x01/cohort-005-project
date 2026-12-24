@@ -20,6 +20,7 @@ function student(
     email: `${overrides.name.toLowerCase().replaceAll(" ", ".")}@example.com`,
     enrolledAt: "2026-01-01T00:00:00.000Z",
     completedAt: null,
+    lapsed: false,
     progress: 0,
     quizScores: [],
     ...overrides,
@@ -147,6 +148,17 @@ describe("rosterStatus", () => {
     expect(rosterStatus(student({ name: "A" }))).toBe("not-started");
   });
 
+  it("is lapsed before any other status, even with progress", () => {
+    expect(
+      rosterStatus(
+        student({ name: "A", lapsed: true, progress: 80, completedAt: null })
+      )
+    ).toBe("lapsed");
+    expect(
+      rosterStatus(student({ name: "A", lapsed: true, progress: 0 }))
+    ).toBe("lapsed");
+  });
+
   it("treats a completedAt over zero progress as completed", () => {
     expect(
       rosterStatus(
@@ -187,11 +199,19 @@ describe("applyRosterView", () => {
       name: "Mary Keller",
       enrolledAt: "2026-02-01T00:00:00.000Z",
     }),
+    student({
+      userId: 4,
+      name: "Grace Hopper",
+      enrolledAt: "2025-11-01T00:00:00.000Z",
+      lapsed: true,
+      progress: 30,
+    }),
   ];
 
   it("sorts by name by default", () => {
     expect(applyRosterView(roster, view()).map((s) => s.name)).toEqual([
       "Ada Lovelace",
+      "Grace Hopper",
       "Mary Keller",
       "Zelda Brooks",
     ]);
@@ -237,24 +257,27 @@ describe("applyRosterView", () => {
         (s) => s.name
       )
     ).toEqual(["Mary Keller"]);
+    expect(
+      applyRosterView(roster, view({ status: "lapsed" })).map((s) => s.name)
+    ).toEqual(["Grace Hopper"]);
   });
 
   it("sorts by enrolled date and by progress, both directions", () => {
     expect(
       applyRosterView(roster, view({ sort: "enrolled" })).map((s) => s.name)
-    ).toEqual(["Ada Lovelace", "Mary Keller", "Zelda Brooks"]);
+    ).toEqual(["Grace Hopper", "Ada Lovelace", "Mary Keller", "Zelda Brooks"]);
     expect(
       applyRosterView(
         roster,
         view({ sort: "enrolled", direction: "desc" })
       ).map((s) => s.name)
-    ).toEqual(["Zelda Brooks", "Mary Keller", "Ada Lovelace"]);
+    ).toEqual(["Zelda Brooks", "Mary Keller", "Ada Lovelace", "Grace Hopper"]);
     expect(
       applyRosterView(
         roster,
         view({ sort: "progress", direction: "desc" })
       ).map((s) => s.name)
-    ).toEqual(["Ada Lovelace", "Zelda Brooks", "Mary Keller"]);
+    ).toEqual(["Ada Lovelace", "Zelda Brooks", "Grace Hopper", "Mary Keller"]);
   });
 
   it("sorts the filtered rows", () => {
@@ -262,7 +285,7 @@ describe("applyRosterView", () => {
       applyRosterView(roster, view({ query: "e", sort: "progress" })).map(
         (s) => s.name
       )
-    ).toEqual(["Mary Keller", "Zelda Brooks", "Ada Lovelace"]);
+    ).toEqual(["Mary Keller", "Grace Hopper", "Zelda Brooks", "Ada Lovelace"]);
   });
 
   it("orders names case-insensitively, keeping a stable order on ties", () => {

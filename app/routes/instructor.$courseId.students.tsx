@@ -14,7 +14,10 @@ export function meta({ loaderData }: Route.MetaArgs) {
   const title = loaderData?.course?.title ?? "Student Roster";
   return [
     { title: `Students: ${title} — Cadence` },
-    { name: "description", content: `Enrolled students for ${title}` },
+    {
+      name: "description",
+      content: `Enrolled and lapsed students for ${title}`,
+    },
   ];
 }
 

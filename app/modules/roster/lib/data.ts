@@ -189,6 +189,28 @@ function listBestAttempts(
 }
 
 /**
+ * Who counts as a student of the course: every enrollment plus every lapsed
+ * student. `list` and `count` share it so the two can never disagree about
+ * who is on the roster.
+ */
+function listRosterEnrollments(
+  db: Db,
+  courseId: number
+): { rows: RosterEnrollment[]; lessons: CourseLesson[] } {
+  const enrolled = listEnrolled(db, courseId);
+  const lessons = listCourseLessons(db, courseId);
+  const rows = [
+    ...enrolled,
+    ...listLapsed(db, {
+      courseId,
+      enrolledUserIds: enrolled.map((enrollment) => enrollment.userId),
+      lessonIds: lessons.map((lesson) => lesson.id),
+    }),
+  ];
+  return { rows, lessons };
+}
+
+/**
  * The whole roster for a course: one row per enrollment plus one per lapsed
  * student, each with progress and the best score on each of the course's
  * quizzes. A fixed handful of queries however many students the course has —
@@ -199,20 +221,9 @@ export function listCourseRoster(
   db: Db,
   courseId: number
 ): { students: RosterStudent[]; quizCount: number } {
-  const enrolled = listEnrolled(db, courseId);
-
-  const courseLessons = listCourseLessons(db, courseId);
-  const lessonIds = courseLessons.map((lesson) => lesson.id);
-
-  const rosterRows = [
-    ...enrolled,
-    ...listLapsed(db, {
-      courseId,
-      enrolledUserIds: enrolled.map((enrollment) => enrollment.userId),
-      lessonIds,
-    }),
-  ];
+  const { rows: rosterRows, lessons } = listRosterEnrollments(db, courseId);
   const userIds = rosterRows.map((enrollment) => enrollment.userId);
+  const lessonIds = lessons.map((lesson) => lesson.id);
 
   const studentUsers = userIds.length
     ? db
@@ -223,7 +234,7 @@ export function listCourseRoster(
     : [];
   const userById = new Map(studentUsers.map((user) => [user.id, user]));
 
-  const lessonQuizzes = listLessonQuizzes(db, courseLessons);
+  const lessonQuizzes = listLessonQuizzes(db, lessons);
   const completedByUser = listCompletedCounts(db, userIds, lessonIds);
   const bestAttempts = listBestAttempts(
     db,
@@ -248,14 +259,7 @@ export function listCourseRoster(
  * for callers that only need a headcount.
  */
 export function countCourseRoster(db: Db, courseId: number): number {
-  const enrolled = listEnrolled(db, courseId);
-  const lessonIds = listCourseLessons(db, courseId).map((lesson) => lesson.id);
-  const lapsed = listLapsed(db, {
-    courseId,
-    enrolledUserIds: enrolled.map((enrollment) => enrollment.userId),
-    lessonIds,
-  });
-  return enrolled.length + lapsed.length;
+  return listRosterEnrollments(db, courseId).rows.length;
 }
 
 function rosterRow(

@@ -68,7 +68,7 @@ export function StudentRoster({
       {students.length === 0 ? (
         <EmptyState
           icon={Users}
-          message="No students enrolled in this course yet."
+          message="No students on this course's roster yet."
         />
       ) : (
         <>

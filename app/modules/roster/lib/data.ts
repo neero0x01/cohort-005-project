@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, max, sql } from "drizzle-orm";
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import * as schema from "~/db/schema";
 import {
@@ -7,6 +7,7 @@ import {
   lessons,
   LessonProgressStatus,
   modules,
+  purchases,
   quizAttempts,
   quizzes,
   users,
@@ -19,6 +20,7 @@ type RosterEnrollment = {
   userId: number;
   enrolledAt: string;
   completedAt: string | null;
+  lapsed: boolean;
 };
 
 function listEnrolled(db: Db, courseId: number): RosterEnrollment[] {
@@ -30,7 +32,52 @@ function listEnrolled(db: Db, courseId: number): RosterEnrollment[] {
     })
     .from(enrollments)
     .where(eq(enrollments.courseId, courseId))
-    .all();
+    .all()
+    .map((row) => ({ ...row, lapsed: false }));
+}
+
+/**
+ * Students who kept their progress after their Enrollment ended. With no
+ * Enrollment to point at, their latest purchase date stands in for
+ * `enrolledAt`.
+ */
+function listLapsed(
+  db: Db,
+  args: { courseId: number; enrolledUserIds: number[]; lessonIds: number[] }
+): RosterEnrollment[] {
+  const { courseId, enrolledUserIds, lessonIds } = args;
+  if (lessonIds.length === 0) return [];
+
+  const lapsedUserIds = db
+    .selectDistinct({ userId: lessonProgress.userId })
+    .from(lessonProgress)
+    .where(inArray(lessonProgress.lessonId, lessonIds))
+    .all()
+    .map((row) => row.userId)
+    .filter((userId) => !enrolledUserIds.includes(userId));
+
+  if (lapsedUserIds.length === 0) return [];
+
+  return db
+    .select({
+      userId: purchases.userId,
+      enrolledAt: max(purchases.createdAt),
+    })
+    .from(purchases)
+    .where(
+      and(
+        eq(purchases.courseId, courseId),
+        inArray(purchases.userId, lapsedUserIds)
+      )
+    )
+    .groupBy(purchases.userId)
+    .all()
+    .map((row) => ({
+      userId: row.userId,
+      enrolledAt: row.enrolledAt ?? "",
+      completedAt: null,
+      lapsed: true,
+    }));
 }
 
 type CourseLesson = { id: number; title: string };
@@ -142,17 +189,30 @@ function listBestAttempts(
 }
 
 /**
- * The whole roster for a course's Students tab: one row per enrollment with
- * the student's progress and best score on each of the course's quizzes.
- * Five queries however many students the course has — progress and quiz
- * attempts are fetched for the roster at once, never per student.
+ * The whole roster for a course: one row per enrollment plus one per lapsed
+ * student, each with progress and the best score on each of the course's
+ * quizzes. A fixed handful of queries however many students the course has —
+ * progress and quiz attempts are fetched for the roster at once, never per
+ * student.
  */
 export function listCourseRoster(
   db: Db,
   courseId: number
 ): { students: RosterStudent[]; quizCount: number } {
   const enrolled = listEnrolled(db, courseId);
-  const userIds = enrolled.map((enrollment) => enrollment.userId);
+
+  const courseLessons = listCourseLessons(db, courseId);
+  const lessonIds = courseLessons.map((lesson) => lesson.id);
+
+  const rosterRows = [
+    ...enrolled,
+    ...listLapsed(db, {
+      courseId,
+      enrolledUserIds: enrolled.map((enrollment) => enrollment.userId),
+      lessonIds,
+    }),
+  ];
+  const userIds = rosterRows.map((enrollment) => enrollment.userId);
 
   const studentUsers = userIds.length
     ? db
@@ -163,9 +223,6 @@ export function listCourseRoster(
     : [];
   const userById = new Map(studentUsers.map((user) => [user.id, user]));
 
-  const courseLessons = listCourseLessons(db, courseId);
-  const lessonIds = courseLessons.map((lesson) => lesson.id);
-
   const lessonQuizzes = listLessonQuizzes(db, courseLessons);
   const completedByUser = listCompletedCounts(db, userIds, lessonIds);
   const bestAttempts = listBestAttempts(
@@ -174,7 +231,7 @@ export function listCourseRoster(
     lessonQuizzes.map((quiz) => quiz.quizId)
   );
 
-  const students = enrolled.map((enrollment) =>
+  const students = rosterRows.map((enrollment) =>
     rosterRow(enrollment, userById.get(enrollment.userId), {
       lessonCount: lessonIds.length,
       completed: completedByUser.get(enrollment.userId) ?? 0,
@@ -184,6 +241,21 @@ export function listCourseRoster(
   );
 
   return { students, quizCount: lessonQuizzes.length };
+}
+
+/**
+ * How many rows `listCourseRoster` would return, without building them —
+ * for callers that only need a headcount.
+ */
+export function countCourseRoster(db: Db, courseId: number): number {
+  const enrolled = listEnrolled(db, courseId);
+  const lessonIds = listCourseLessons(db, courseId).map((lesson) => lesson.id);
+  const lapsed = listLapsed(db, {
+    courseId,
+    enrolledUserIds: enrolled.map((enrollment) => enrollment.userId),
+    lessonIds,
+  });
+  return enrolled.length + lapsed.length;
 }
 
 function rosterRow(
@@ -215,6 +287,7 @@ function rosterRow(
     email: student?.email ?? "",
     enrolledAt: enrollment.enrolledAt,
     completedAt: enrollment.completedAt,
+    lapsed: enrollment.lapsed,
     progress,
     quizScores,
   };

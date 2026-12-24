@@ -7,6 +7,8 @@ import {
 } from "react";
 import type { EditorProps, OnMount } from "@monaco-editor/react";
 import type * as Monaco from "monaco-editor";
+import { useIsDark } from "~/modules/theme/dark-mode";
+import { defineMonacoThemes, monacoThemeName } from "~/modules/theme/monaco";
 
 type MonacoMarkdownEditorProps = {
   value: string;
@@ -19,6 +21,7 @@ export function MonacoMarkdownEditor({
   onChange,
   onSave,
 }: MonacoMarkdownEditorProps) {
+  const isDark = useIsDark();
   const editorRef = useRef<Monaco.editor.IStandaloneCodeEditor | null>(null);
   const onChangeRef = useRef(onChange);
   const onSaveRef = useRef(onSave);
@@ -35,27 +38,6 @@ export function MonacoMarkdownEditor({
 
   const handleMount: OnMount = useCallback((editor, monaco) => {
     editorRef.current = editor;
-
-    monaco.editor.defineTheme("cadence-dark", {
-      base: "vs-dark",
-      inherit: true,
-      rules: [],
-      colors: {
-        "editor.background": "#0a0a0a",
-        "editor.foreground": "#e5e5e5",
-        "editorLineNumber.foreground": "#525252",
-        "editorLineNumber.activeForeground": "#a3a3a3",
-        "editor.selectionBackground": "#262626",
-        "editor.lineHighlightBackground": "#171717",
-        "editorCursor.foreground": "#e5e5e5",
-        "editorWidget.background": "#171717",
-        "editorWidget.border": "#262626",
-        "input.background": "#171717",
-        "input.border": "#262626",
-        focusBorder: "#525252",
-      },
-    });
-    monaco.editor.setTheme("cadence-dark");
 
     // Register Prettier as Monaco's native document formatter for Markdown
     monaco.languages.registerDocumentFormattingEditProvider("markdown", {
@@ -109,6 +91,8 @@ export function MonacoMarkdownEditor({
     <div className="overflow-hidden rounded-md border border-input">
       <Editor
         height="500px"
+        theme={monacoThemeName(isDark)}
+        beforeMount={defineMonacoThemes}
         defaultLanguage="markdown"
         defaultValue={value}
         onChange={(v) => onChange(v ?? "")}

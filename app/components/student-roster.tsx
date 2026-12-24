@@ -40,9 +40,11 @@ const STATUS_BADGE_STYLES: Record<RosterStatus, string> = {
     "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
   "not-started":
     "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+  lapsed:
+    "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
 };
 
-export function StudentsTab({
+export function StudentRoster({
   students,
   quizCount,
 }: {
@@ -123,7 +125,8 @@ function RosterSummary({
     <div className="mb-4 flex items-center gap-4 text-sm text-muted-foreground">
       <span className="flex items-center gap-1.5">
         <Users className="size-4" />
-        {studentCount} {studentCount === 1 ? "student" : "students"} enrolled
+        {studentCount} {studentCount === 1 ? "student" : "students"} on the
+        roster
       </span>
       {quizCount > 0 && (
         <span className="flex items-center gap-1.5">

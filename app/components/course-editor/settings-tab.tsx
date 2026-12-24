@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Link, useFetcher } from "react-router";
 import { Eye, Globe } from "lucide-react";
 import { CourseStatus } from "~/db/schema";
@@ -42,16 +43,20 @@ export function SettingsTab({ course }: { course: SettingsCourse }) {
 function SettingsRow({
   label,
   hint,
+  labelId,
   children,
 }: {
   label: string;
   hint?: string;
+  labelId?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4 first:pt-0 last:pb-0">
       <div>
-        <p className="text-sm font-medium">{label}</p>
+        <p id={labelId} className="text-sm font-medium">
+          {label}
+        </p>
         {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
       </div>
       {children}
@@ -61,10 +66,15 @@ function SettingsRow({
 
 function StatusRow({ status }: { status: CourseStatus }) {
   const fetcher = useFetcher();
+  const labelId = useId();
   useActionToast(fetcher, "Course status updated.");
 
   return (
-    <SettingsRow label="Status" hint="Draft courses stay out of the catalog.">
+    <SettingsRow
+      label="Status"
+      hint="Draft courses stay out of the catalog."
+      labelId={labelId}
+    >
       <Select
         value={status}
         onValueChange={(newStatus) =>
@@ -74,7 +84,7 @@ function StatusRow({ status }: { status: CourseStatus }) {
           )
         }
       >
-        <SelectTrigger className="w-36">
+        <SelectTrigger className="w-36" aria-labelledby={labelId}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -128,12 +138,14 @@ function PriceRow({ price }: { price: number }) {
 
 function PppRow({ pppEnabled }: { pppEnabled: boolean }) {
   const fetcher = useFetcher();
+  const labelId = useId();
   useActionToast(fetcher, "PPP setting updated.");
 
   return (
     <SettingsRow
       label="Purchasing Power Parity"
       hint="Location-based discounts for students in lower-income countries."
+      labelId={labelId}
     >
       <div className="flex items-center gap-2">
         <Globe className="size-4 text-muted-foreground" />
@@ -145,7 +157,7 @@ function PppRow({ pppEnabled }: { pppEnabled: boolean }) {
               { method: "post" }
             )
           }
-          aria-label="Toggle purchasing power parity"
+          aria-labelledby={labelId}
         />
         <span className="text-xs text-muted-foreground">
           {pppEnabled ? "On" : "Off"}

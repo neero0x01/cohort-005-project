@@ -1,55 +1,15 @@
-import { useCallback, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { cycleOption } from "~/modules/landing-prototype";
+import {
+  cycleOption,
+  LANDING_VARIANT_PARAM,
+} from "~/modules/landing-prototype";
 
 type PrototypeSwitcherProps = {
   options: readonly (string | null)[];
   names: Record<string, string>;
   current: string | null;
-  param?: string;
 };
-
-function useVariantHotkeys(
-  options: readonly (string | null)[],
-  current: string | null,
-  select: (value: string | null) => void
-) {
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      const target = event.target;
-      if (
-        target instanceof HTMLElement &&
-        target.closest("input, textarea, select, [contenteditable]")
-      ) {
-        return;
-      }
-      if (event.key === "ArrowLeft") {
-        select(cycleOption(options, current, -1));
-      } else if (event.key === "ArrowRight") {
-        select(cycleOption(options, current, 1));
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [options, current, select]);
-}
-
-function useParamSelect(param: string) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  return useCallback(
-    (value: string | null) => {
-      const next = new URLSearchParams(searchParams);
-      if (value === null) {
-        next.delete(param);
-      } else {
-        next.set(param, value);
-      }
-      setSearchParams(next, { replace: true, preventScrollReset: true });
-    },
-    [searchParams, setSearchParams, param]
-  );
-}
 
 /**
  * Throwaway variant switcher for the landing-page prototypes: a floating bar
@@ -61,11 +21,18 @@ export function PrototypeSwitcher({
   options,
   names,
   current,
-  param = "variant",
 }: PrototypeSwitcherProps) {
-  const select = useParamSelect(param);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  useVariantHotkeys(options, current, select);
+  function select(value: string | null) {
+    const next = new URLSearchParams(searchParams);
+    if (value === null) {
+      next.delete(LANDING_VARIANT_PARAM);
+    } else {
+      next.set(LANDING_VARIANT_PARAM, value);
+    }
+    setSearchParams(next, { replace: true, preventScrollReset: true });
+  }
 
   const label =
     current === null ? "original" : `${current} (${names[current] ?? current})`;

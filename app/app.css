@@ -164,52 +164,52 @@
 .lp-raised,
 .lp-pressed,
 .lp-soft {
-  --neu-surface: var(--background);
-  --neu-hi: oklch(1 0 0 / 90%);
-  --neu-lo: oklch(0.8 0.03 200 / 55%);
+  --lp-neu-surface: var(--background);
+  --lp-neu-hi: oklch(1 0 0 / 90%);
+  --lp-neu-lo: oklch(0.8 0.03 200 / 55%);
 }
 
 .dark .lp-raised,
 .dark .lp-pressed,
 .dark .lp-soft {
-  --neu-hi: oklch(0.34 0.05 200 / 45%);
-  --neu-lo: oklch(0.07 0.02 200 / 80%);
+  --lp-neu-hi: oklch(0.34 0.05 200 / 45%);
+  --lp-neu-lo: oklch(0.07 0.02 200 / 80%);
 }
 
 /* Variant "raised": classic extruded buttons, page untouched. */
 
-.lp-raised .neu {
+.lp-raised .lp-neu {
   border: none;
   border-radius: 1.1rem;
-  background: var(--neu-surface);
+  background: var(--lp-neu-surface);
   color: var(--foreground);
   box-shadow:
-    6px 6px 14px var(--neu-lo),
-    -6px -6px 14px var(--neu-hi);
+    6px 6px 14px var(--lp-neu-lo),
+    -6px -6px 14px var(--lp-neu-hi);
 }
 
-.lp-raised .neu:hover {
-  background: var(--neu-surface);
+.lp-raised .lp-neu:hover {
+  background: var(--lp-neu-surface);
   color: var(--primary);
   box-shadow:
-    9px 9px 20px var(--neu-lo),
-    -9px -9px 20px var(--neu-hi);
+    9px 9px 20px var(--lp-neu-lo),
+    -9px -9px 20px var(--lp-neu-hi);
 }
 
-.lp-raised .neu:active {
+.lp-raised .lp-neu:active {
   box-shadow:
-    inset 4px 4px 10px var(--neu-lo),
-    inset -4px -4px 10px var(--neu-hi);
+    inset 4px 4px 10px var(--lp-neu-lo),
+    inset -4px -4px 10px var(--lp-neu-hi);
 }
 
-.lp-raised .neu-accent,
-.lp-raised .neu-accent:hover,
-.lp-raised .neu-accent:active {
+.lp-raised .lp-neu-accent,
+.lp-raised .lp-neu-accent:hover,
+.lp-raised .lp-neu-accent:active {
   background: var(--primary);
   color: var(--primary-foreground);
 }
 
-.lp-raised .neu-accent:active {
+.lp-raised .lp-neu-accent:active {
   box-shadow:
     inset 4px 4px 10px oklch(0 0 0 / 25%),
     inset -4px -4px 10px oklch(1 0 0 / 25%);
@@ -217,30 +217,30 @@
 
 /* Variant "pressed": controls carved into the surface, stats band inset. */
 
-.lp-pressed .neu {
+.lp-pressed .lp-neu {
   border: none;
   border-radius: 9999px;
-  background: var(--neu-surface);
+  background: var(--lp-neu-surface);
   color: var(--foreground);
   box-shadow:
-    inset 5px 5px 12px var(--neu-lo),
-    inset -5px -5px 12px var(--neu-hi);
+    inset 5px 5px 12px var(--lp-neu-lo),
+    inset -5px -5px 12px var(--lp-neu-hi);
 }
 
-.lp-pressed .neu:hover {
-  background: var(--neu-surface);
+.lp-pressed .lp-neu:hover {
+  background: var(--lp-neu-surface);
   color: var(--primary);
 }
 
-.lp-pressed .neu:active {
+.lp-pressed .lp-neu:active {
   box-shadow:
-    inset 7px 7px 16px var(--neu-lo),
-    inset -7px -7px 16px var(--neu-hi);
+    inset 7px 7px 16px var(--lp-neu-lo),
+    inset -7px -7px 16px var(--lp-neu-hi);
 }
 
-.lp-pressed .neu-accent,
-.lp-pressed .neu-accent:hover,
-.lp-pressed .neu-accent:active {
+.lp-pressed .lp-neu-accent,
+.lp-pressed .lp-neu-accent:hover,
+.lp-pressed .lp-neu-accent:active {
   background: var(--primary);
   color: var(--primary-foreground);
   box-shadow:
@@ -248,7 +248,7 @@
     inset -5px -5px 12px oklch(1 0 0 / 20%);
 }
 
-.lp-pressed .neu-band {
+.lp-pressed .lp-neu-band {
   box-shadow:
     inset 10px 10px 32px oklch(0 0 0 / 22%),
     inset -10px -10px 32px oklch(1 0 0 / 14%);
@@ -257,96 +257,96 @@
 /* Variant "soft": the whole page becomes a soft extruded surface. */
 
 .lp-soft {
-  --neu-surface: oklch(0.935 0.014 200);
-  --neu-lo: oklch(0.76 0.035 200 / 60%);
-  background-color: var(--neu-surface);
+  --lp-neu-surface: oklch(0.935 0.014 200);
+  --lp-neu-lo: oklch(0.76 0.035 200 / 60%);
+  background-color: var(--lp-neu-surface);
 }
 
 .dark .lp-soft {
-  --neu-surface: oklch(0.21 0.04 200);
-  background-color: var(--neu-surface);
+  --lp-neu-surface: oklch(0.21 0.04 200);
+  background-color: var(--lp-neu-surface);
 }
 
 .lp-soft header,
 .lp-soft footer,
-.lp-soft .neu-band {
+.lp-soft .lp-neu-band {
   border-color: transparent;
 }
 
-.lp-soft .neu {
+.lp-soft .lp-neu {
   border: none;
   border-radius: 1.4rem;
-  background: var(--neu-surface);
+  background: var(--lp-neu-surface);
   color: var(--foreground);
   box-shadow:
-    7px 7px 16px var(--neu-lo),
-    -7px -7px 16px var(--neu-hi);
+    7px 7px 16px var(--lp-neu-lo),
+    -7px -7px 16px var(--lp-neu-hi);
 }
 
-.lp-soft .neu:hover {
-  background: var(--neu-surface);
+.lp-soft .lp-neu:hover {
+  background: var(--lp-neu-surface);
   color: var(--primary);
   box-shadow:
-    10px 10px 22px var(--neu-lo),
-    -10px -10px 22px var(--neu-hi);
+    10px 10px 22px var(--lp-neu-lo),
+    -10px -10px 22px var(--lp-neu-hi);
 }
 
-.lp-soft .neu:active {
+.lp-soft .lp-neu:active {
   box-shadow:
-    inset 4px 4px 10px var(--neu-lo),
-    inset -4px -4px 10px var(--neu-hi);
+    inset 4px 4px 10px var(--lp-neu-lo),
+    inset -4px -4px 10px var(--lp-neu-hi);
 }
 
-.lp-soft .neu-accent,
-.lp-soft .neu-accent:hover {
+.lp-soft .lp-neu-accent,
+.lp-soft .lp-neu-accent:hover {
   background: var(--primary);
   color: var(--primary-foreground);
 }
 
-.lp-soft .neu-accent:active {
+.lp-soft .lp-neu-accent:active {
   background: var(--primary);
   box-shadow:
     inset 4px 4px 10px oklch(0 0 0 / 25%),
     inset -4px -4px 10px oklch(1 0 0 / 25%);
 }
 
-.lp-soft .neu-panel {
-  background: var(--neu-surface);
+.lp-soft .lp-neu-panel {
+  background: var(--lp-neu-surface);
   border-radius: 2.2rem;
   padding: 2.5rem;
   box-shadow:
-    12px 12px 28px var(--neu-lo),
-    -12px -12px 28px var(--neu-hi);
+    12px 12px 28px var(--lp-neu-lo),
+    -12px -12px 28px var(--lp-neu-hi);
 }
 
-.lp-soft .neu-card {
-  background: var(--neu-surface);
+.lp-soft .lp-neu-card {
+  background: var(--lp-neu-surface);
   border: none;
   border-radius: 1.5rem;
   box-shadow:
-    9px 9px 20px var(--neu-lo),
-    -9px -9px 20px var(--neu-hi);
+    9px 9px 20px var(--lp-neu-lo),
+    -9px -9px 20px var(--lp-neu-hi);
 }
 
-.lp-soft .neu-band {
-  background: var(--neu-surface);
+.lp-soft .lp-neu-band {
+  background: var(--lp-neu-surface);
   color: var(--foreground);
 }
 
-.lp-soft .neu-stat {
-  background: var(--neu-surface);
+.lp-soft .lp-neu-stat {
+  background: var(--lp-neu-surface);
   border-radius: 1.5rem;
   padding: 1.5rem;
   box-shadow:
-    8px 8px 18px var(--neu-lo),
-    -8px -8px 18px var(--neu-hi);
+    8px 8px 18px var(--lp-neu-lo),
+    -8px -8px 18px var(--lp-neu-hi);
 }
 
-.lp-soft .neu-stat-icon {
+.lp-soft .lp-neu-stat-icon {
   background: var(--primary);
   color: var(--primary-foreground);
 }
 
-.lp-soft .neu-muted {
+.lp-soft .lp-neu-muted {
   color: var(--muted-foreground);
 }

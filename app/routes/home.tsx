@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import type { Route } from "./+types/home";
 import { Button } from "~/components/ui/button";
 import {
@@ -12,6 +12,13 @@ import { CourseImage } from "~/components/course-image";
 import { UserAvatar } from "~/components/user-avatar";
 import { DevUI } from "~/components/dev-ui";
 import { ThemePicker } from "~/components/theme-picker";
+import { PrototypeSwitcher } from "~/components/prototype-switcher";
+import {
+  LANDING_VARIANT_NAMES,
+  LANDING_VARIANT_OPTIONS,
+  landingVariant,
+  landingVariantClass,
+} from "~/modules/landing-prototype";
 import { landingPage } from "~/modules/landing/index.server";
 import type { FeaturedCourse } from "~/modules/landing/index.server";
 import { cn } from "~/lib/utils";
@@ -75,9 +82,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     countries,
   } = loaderData;
   const [spotlight, ...gridCourses] = featuredCourses;
+  const [searchParams] = useSearchParams();
+  const variant = landingVariant(searchParams.get("variant"));
 
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      className={cn("min-h-screen bg-background", landingVariantClass(variant))}
+    >
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Logo className="text-2xl" />
@@ -90,7 +101,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </Link>
             <ThemePicker className="border-none shadow-none" />
             {currentUser ? (
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="neu neu-accent">
                 <Link to="/dashboard">Dashboard</Link>
               </Button>
             ) : (
@@ -101,7 +112,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 >
                   Log In
                 </Link>
-                <Button asChild size="sm">
+                <Button asChild size="sm" className="neu neu-accent">
                   <Link to="/signup">Sign Up</Link>
                 </Button>
               </>
@@ -112,7 +123,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <section className="mx-auto max-w-6xl px-6 py-16 sm:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
+          <div className="neu-panel">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               <span className="size-2 rounded-full bg-spark" />
               Learn at your own pace
@@ -127,13 +138,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               progress, take quizzes, and build real-world skills.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className="neu neu-accent">
                 <Link to="/courses">
                   Browse Courses
                   <ArrowRight className="ml-2 size-4" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
+              <Button asChild size="lg" variant="outline" className="neu">
                 <Link to="/signup">Create free account</Link>
               </Button>
             </div>
@@ -164,34 +175,34 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </section>
 
-      <section className="border-y border-border bg-primary py-16 text-primary-foreground">
+      <section className="neu-band border-y border-border bg-primary py-16 text-primary-foreground">
         <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 sm:grid-cols-3">
-          <div>
-            <div className="mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
+          <div className="neu-stat">
+            <div className="neu-stat-icon mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
               <BookOpen className="size-6" />
             </div>
             <p className="font-display text-4xl font-black">{totalCourses}</p>
-            <p className="text-sm font-medium text-primary-foreground/80">
+            <p className="neu-muted text-sm font-medium text-primary-foreground/80">
               Available Courses
             </p>
           </div>
-          <div>
-            <div className="mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
+          <div className="neu-stat">
+            <div className="neu-stat-icon mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
               <GraduationCap className="size-6" />
             </div>
             <p className="font-display text-4xl font-black">
               {totalCategories}
             </p>
-            <p className="text-sm font-medium text-primary-foreground/80">
+            <p className="neu-muted text-sm font-medium text-primary-foreground/80">
               Categories
             </p>
           </div>
-          <div>
-            <div className="mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
+          <div className="neu-stat">
+            <div className="neu-stat-icon mb-3 flex size-12 items-center justify-center rounded-lg bg-primary-foreground/15">
               <Users className="size-6" />
             </div>
             <p className="font-display text-4xl font-black">Self-paced</p>
-            <p className="text-sm font-medium text-primary-foreground/80">
+            <p className="neu-muted text-sm font-medium text-primary-foreground/80">
               Learn on your schedule
             </p>
           </div>
@@ -209,7 +220,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 Start learning with our most popular courses
               </p>
             </div>
-            <Button asChild variant="outline">
+            <Button asChild variant="outline" className="neu">
               <Link to="/courses">
                 View all
                 <ArrowRight className="ml-2 size-4" />
@@ -276,6 +287,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         countryTierInfo={countryTierInfo}
         countries={countries}
       />
+      <PrototypeSwitcher
+        options={LANDING_VARIANT_OPTIONS}
+        names={LANDING_VARIANT_NAMES}
+        current={variant}
+      />
     </div>
   );
 }
@@ -302,7 +318,7 @@ function CourseCard({
     <Link to={`/courses/${course.slug}`} className="group block">
       <Card
         className={cn(
-          "overflow-hidden pt-0 transition-shadow",
+          "neu-card overflow-hidden pt-0 transition-shadow",
           featured ? "group-hover:shadow-lg" : "h-full group-hover:shadow-md"
         )}
       >

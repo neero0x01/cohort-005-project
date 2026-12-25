@@ -54,7 +54,8 @@ function useParamSelect(param: string) {
 /**
  * Throwaway variant switcher for the landing-page prototypes: a floating bar
  * that cycles `?variant=` so the prototypes can be compared in the browser.
- * Dev-only — renders nothing in a production build.
+ * Dev-only — mount it behind `import.meta.env.DEV`, like the rest of the dev
+ * UI; nothing here is safe to mount in a production build.
  */
 export function PrototypeSwitcher({
   options,
@@ -65,8 +66,6 @@ export function PrototypeSwitcher({
   const select = useParamSelect(param);
 
   useVariantHotkeys(options, current, select);
-
-  if (!import.meta.env.DEV) return null;
 
   const label =
     current === null ? "original" : `${current} (${names[current] ?? current})`;

@@ -16,6 +16,7 @@ import { PrototypeSwitcher } from "~/components/prototype-switcher";
 import {
   LANDING_VARIANT_NAMES,
   LANDING_VARIANT_OPTIONS,
+  LANDING_VARIANT_PARAM,
   landingVariant,
   landingVariantClass,
 } from "~/modules/landing-prototype";
@@ -83,7 +84,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   } = loaderData;
   const [spotlight, ...gridCourses] = featuredCourses;
   const [searchParams] = useSearchParams();
-  const variant = landingVariant(searchParams.get("variant"));
+  const variant = import.meta.env.DEV
+    ? landingVariant(searchParams.get(LANDING_VARIANT_PARAM))
+    : null;
 
   return (
     <div
@@ -287,11 +290,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         countryTierInfo={countryTierInfo}
         countries={countries}
       />
-      <PrototypeSwitcher
-        options={LANDING_VARIANT_OPTIONS}
-        names={LANDING_VARIANT_NAMES}
-        current={variant}
-      />
+      {import.meta.env.DEV && (
+        <PrototypeSwitcher
+          options={LANDING_VARIANT_OPTIONS}
+          names={LANDING_VARIANT_NAMES}
+          current={variant}
+        />
+      )}
     </div>
   );
 }

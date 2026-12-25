@@ -6,6 +6,9 @@ import { z } from "zod";
  */
 const variantSchema = z.enum(["raised", "pressed", "soft"]);
 
+/** The search param the route and the switcher both read and write. */
+export const LANDING_VARIANT_PARAM = "variant";
+
 export type LandingVariant = z.infer<typeof variantSchema>;
 
 /**

@@ -2,10 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   LANDING_VARIANT_NAMES,
   LANDING_VARIANT_OPTIONS,
+  LANDING_VARIANT_PARAM,
   cycleOption,
   landingVariant,
   landingVariantClass,
 } from "../index";
+
+describe("LANDING_VARIANT_PARAM", () => {
+  it("is the param the route reads and the switcher writes", () => {
+    expect(LANDING_VARIANT_PARAM).toBe("variant");
+  });
+});
 
 describe("landingVariant", () => {
   it.each(["raised", "pressed", "soft"] as const)(
